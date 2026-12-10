@@ -281,10 +281,8 @@ model OrderItem {
 
 model OrderStatusHistory {
   id String @id @default(auto()) @map("_id") @db.ObjectId
-
   orderId String @db.ObjectId
   order   Order  @relation(fields: [orderId], references: [id])
-
   previousStatus OrderStatus?
   newStatus      OrderStatus
 

@@ -2,8 +2,8 @@ import "server-only";
 
 import { checkDatabaseHealth } from "@/services/health.service";
 
-import { ApiResponse } from "@/utils/api-response";
 import { HTTP_STATUS } from "@/constants/http-status";
+import { ApiResponse } from "@/utils/api/api-response";
 
 export async function getHealthController() {
   const data = await checkDatabaseHealth();

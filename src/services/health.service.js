@@ -2,7 +2,7 @@ import "server-only";
 
 import { checkDatabaseConnection } from "@/repositories/health.repository";
 
-import { ApiError } from "@/utils/api-error";
+import { ApiError } from "@/utils/api/api-error";
 import { HTTP_STATUS } from "@/constants/http-status";
 
 export async function checkDatabaseHealth() {
