@@ -1,14 +1,9 @@
-
 import "server-only";
 
 import { securityConfig } from "@/config/security.config";
 import { ApiError } from "@/utils/api/api-error";
 
-const SAFE_METHODS = new Set([
-  "GET",
-  "HEAD",
-  "OPTIONS",
-]);
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function getRequestOrigin(request) {
   const origin = request.headers.get("origin");
@@ -39,10 +34,13 @@ export function enforceCsrfProtection(request) {
 
   const requestOrigin = getRequestOrigin(request);
 
-  if (
-    !requestOrigin ||
-    requestOrigin !== securityConfig.appOrigin
-  ) {
+  if (!requestOrigin || requestOrigin !== securityConfig.appOrigin) {
+    console.log("CSRF Debug:", {
+      requestOrigin,
+      configuredOrigin: securityConfig.appOrigin,
+      envOrigin: process.env.APP_ORIGIN,
+      isMatched: requestOrigin === securityConfig.appOrigin,
+    });
     throw new ApiError({
       message: "Request origin is not allowed.",
       code: "CSRF_VALIDATION_FAILED",
