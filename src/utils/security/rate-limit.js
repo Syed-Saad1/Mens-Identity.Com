@@ -13,10 +13,10 @@ async function checkLimit(limiter, identifier) {
 
   try {
     result = await limiter.limit(identifier);
-  } catch (error) {
-    console.error("[REDIS_ERROR]", error.name);
-    console.error("[REDIS_MESSAGE]", error.message);
-    console.error("[REDIS_CAUSE]", error.cause?.code);
+  } catch {
+
+
+
 
     throw new ApiError({
       message: "Service temporarily unavailable. Please try again.",

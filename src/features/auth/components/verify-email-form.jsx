@@ -52,16 +52,6 @@ export function VerifyEmailForm({ returnTo }) {
       setValue("email", storedEmail);
     }
   }, [storedEmail, setValue]);
-  // useEffect(() => {
-  //   const email = sessionStorage.getItem(STORAGE_KEY);
-
-  //   if (email) {
-  //     setStoredEmail(email);
-  //     setValue("email", email);
-  //   }
-
-  //   setIsReady(true);
-  // }, [setValue]);
 
   const isBusy = verifyMutation.isPending || resendMutation.isPending;
 
@@ -107,7 +97,7 @@ export function VerifyEmailForm({ returnTo }) {
 
           sessionStorage.setItem(STORAGE_KEY, email);
 
-          setStoredEmail(email);
+          // setStoredEmail(email);
 
           setValue("email", email);
           setValue("code", "");
@@ -132,25 +122,15 @@ export function VerifyEmailForm({ returnTo }) {
   function handleChangeEmail() {
     sessionStorage.removeItem(STORAGE_KEY);
 
-    setStoredEmail("");
+    // setStoredEmail("");
     setValue("email", "");
     setValue("code", "");
     clearErrors();
   }
 
-  if (!isReady) {
-    return (
-      <section className="rounded-2xl border border-outline-variant bg-surface p-8 text-center shadow-sm">
-        <p className="text-sm text-on-surface-variant">
-          Loading verification form...
-        </p>
-      </section>
-    );
-  }
-
   return (
     <section className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface p-6 text-center shadow-sm sm:p-8">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+      <div className="mx-auto flex  size-12 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
         <MailCheck size={24} aria-hidden="true" />
       </div>
 

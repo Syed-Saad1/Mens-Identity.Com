@@ -12,11 +12,11 @@ export async function checkDatabaseHealth() {
     return {
       database: "connected",
     };
-  } catch (error) {
-    console.error("Database health check failed:", {
-      name: error?.name,
-      code: error?.code,
-    });
+  } catch {
+
+
+
+
 
     throw new ApiError({
       message: "Database connection failed",

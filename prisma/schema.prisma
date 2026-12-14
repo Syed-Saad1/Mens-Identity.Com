@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "mongodb"
   url      = env("DATABASE_URL")
@@ -120,34 +121,36 @@ model Otp {
 }
 
 model Category {
-  id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  name        String
-  slug        String    @unique
-  description String?
-  image       String?
-  isActive    Boolean   @default(true)
-  products    Product[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  slug            String    @unique
+  description     String?
+  image           String?
+  checkoutVersion Int       @default(0)
+  isActive        Boolean   @default(true)
+  products        Product[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([isActive])
 }
 
 model Product {
-  id          String           @id @default(auto()) @map("_id") @db.ObjectId
-  name        String
-  slug        String           @unique
-  description String
-  brand       String?
-  images      String[]         @default([])
-  status      ProductStatus    @default(DRAFT)
-  isFeatured  Boolean          @default(false)
-  categoryId  String           @db.ObjectId
-  category    Category         @relation(fields: [categoryId], references: [id])
-  variants    ProductVariant[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  deletedAt   DateTime?
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  slug            String           @unique
+  checkoutVersion Int              @default(0)
+  description     String
+  brand           String?
+  images          String[]         @default([])
+  status          ProductStatus    @default(DRAFT)
+  isFeatured      Boolean          @default(false)
+  categoryId      String           @db.ObjectId
+  category        Category         @relation(fields: [categoryId], references: [id])
+  variants        ProductVariant[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
 
   @@index([categoryId, status])
   @@index([status, isFeatured])
@@ -227,24 +230,22 @@ model Order {
   userId String @db.ObjectId
   user   User   @relation(fields: [userId], references: [id])
 
-  status OrderStatus @default(PENDING)
-
-  subtotal       Int
-  discountAmount Int    @default(0)
-  shippingAmount Int    @default(36000)
-  totalAmount    Int
-  currency       String @default("PKR")
-
-  deliveryAddress DeliveryAddress
-  customerNote    String?
-  trackingNumber  String?
-
-  items            OrderItem[]
-  statusHistory    OrderStatusHistory[]
-  verifiedPayments Payment[]
-  auditLogs        AuditLog[]
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
+  status             OrderStatus          @default(PENDING)
+  requestFingerprint String?
+  subtotal           Int
+  discountAmount     Int                  @default(0)
+  shippingAmount     Int                  @default(360)
+  totalAmount        Int
+  currency           String               @default("PKR")
+  deliveryAddress    DeliveryAddress
+  customerNote       String?
+  trackingNumber     String?
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
+  verifiedPayments   Payment[]
+  auditLogs          AuditLog[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -253,44 +254,37 @@ model Order {
 }
 
 model OrderItem {
-  id String @id @default(auto()) @map("_id") @db.ObjectId
-
-  orderId String @db.ObjectId
-  order   Order  @relation(fields: [orderId], references: [id])
-
-  variantId String         @db.ObjectId
-  variant   ProductVariant @relation(fields: [variantId], references: [id])
-
-  productName String
-  variantName String
-  sku         String
-  image       String?
-  color       String?
-  size        String?
-
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  orderId         String         @db.ObjectId
+  order           Order          @relation(fields: [orderId], references: [id])
+  variantId       String         @db.ObjectId
+  variant         ProductVariant @relation(fields: [variantId], references: [id])
+  productName     String
+  variantName     String
+  sku             String
+  image           String?
+  color           String?
+  size            String?
   quantity        Int
   unitPrice       Int
-  discountPerUnit Int @default(0)
+  discountPerUnit Int            @default(0)
   totalPrice      Int
-
-  createdAt DateTime @default(now())
+  createdAt       DateTime       @default(now())
 
   @@unique([orderId, variantId])
   @@index([variantId])
 }
 
 model OrderStatusHistory {
-  id String @id @default(auto()) @map("_id") @db.ObjectId
-  orderId String @db.ObjectId
-  order   Order  @relation(fields: [orderId], references: [id])
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  orderId        String       @db.ObjectId
+  order          Order        @relation(fields: [orderId], references: [id])
   previousStatus OrderStatus?
   newStatus      OrderStatus
-
-  changedById String? @db.ObjectId
-  changedBy   User?   @relation(fields: [changedById], references: [id])
-
-  note      String?
-  createdAt DateTime @default(now())
+  changedById    String?      @db.ObjectId
+  changedBy      User?        @relation(fields: [changedById], references: [id])
+  note           String?
+  createdAt      DateTime     @default(now())
 
   @@index([orderId, createdAt])
   @@index([changedById])

@@ -53,12 +53,7 @@ export async function registerCustomer(data) {
 
   try {
     otpSent = await sendVerificationOtp(user);
-  } catch (error) {
-    console.error("Verification OTP failed", {
-      name: error.name,
-      code: error.code,
-    });
-  }
+  } catch {}
 
   return {
     user,

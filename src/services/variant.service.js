@@ -70,7 +70,7 @@ export const variantService = {
       throw new ApiError("Product not found", 404);
     }
 
-    const variant = await variantRepository.findById(variantId);
+    const variant = await variantRepository.findById(variantId, tx);
 
     if (!variant || variant.productId !== productId) {
       throw new ApiError("Variant not found", 404);

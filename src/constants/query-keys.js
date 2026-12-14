@@ -65,4 +65,21 @@ export const queryKeys = {
       variantId,
     ],
   },
+  storefront: {
+    all: ["storefront"],
+
+    categories: () => ["storefront", "categories"],
+
+    products: () => ["storefront", "products"],
+
+    productList: (params) => ["storefront", "products", "list", params],
+
+    productDetail: (slug) => ["storefront", "products", "detail", slug],
+  },
+
+  cart: {
+    all: ["cart"],
+
+    detail: (userId) => ["cart", "detail", userId],
+  },
 };

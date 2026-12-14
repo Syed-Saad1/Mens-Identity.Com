@@ -18,6 +18,8 @@ export default function ProductGallery({ images = [], productName }) {
       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-50">
         {selectedImage ? (
           <Image
+            height={500}
+            width={500}
             src={selectedImage}
             alt={productName}
             className="h-full w-full object-contain"

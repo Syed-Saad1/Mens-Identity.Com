@@ -1,18 +1,22 @@
 import { NextResponse } from "next/server";
 
 import { handleError } from "@/utils/api/error-handler";
-import { createProductSchema } from "@/validators/product.validation";
+import { productService } from "@/services/product.service";
+import {
+  createProductSchema,
+  publicProductQuerySchema,
+  updateProductSchema,
+} from "@/validators/product.validation";
 import {
   productQuerySchema,
-  updateProductSchema,
   updateProductStatusSchema,
 } from "@/validators/category.validator";
-import { productService } from "@/services/product.service";
 
 export const productController = {
   async create(request) {
     try {
       const body = await request.json();
+
       const data = createProductSchema.parse(body);
 
       const product = await productService.create(data);
@@ -29,6 +33,7 @@ export const productController = {
       return handleError(error);
     }
   },
+
   async getAll(request) {
     try {
       const { searchParams } = new URL(request.url);
@@ -50,13 +55,10 @@ export const productController = {
       return handleError(error);
     }
   },
+
   async getById(id) {
     try {
-      console.log("Step 4: Controller reached");
-
       const product = await productService.getById(id);
-
-      console.log("Step 5: Product fetched");
 
       return NextResponse.json(
         {
@@ -66,29 +68,14 @@ export const productController = {
         { status: 200 },
       );
     } catch (error) {
-      console.error("PRODUCT CONTROLLER ERROR:", error);
-
       return handleError(error);
     }
   },
-  // async getById(id) {
-  //   try {
-  //     const product = await productService.getById(id);
 
-  //     return NextResponse.json(
-  //       {
-  //         success: true,
-  //         data: product,
-  //       },
-  //       { status: 200 },
-  //     );
-  //   } catch (error) {
-  //     return handleError(error);
-  //   }
-  // },
   async update(request, id) {
     try {
       const body = await request.json();
+
       const data = updateProductSchema.parse(body);
 
       const product = await productService.update(id, data);
@@ -105,6 +92,7 @@ export const productController = {
       return handleError(error);
     }
   },
+
   async updateStatus(request, id) {
     try {
       const body = await request.json();
@@ -125,6 +113,7 @@ export const productController = {
       return handleError(error);
     }
   },
+
   async remove(id) {
     try {
       await productService.remove(id);
@@ -141,3 +130,47 @@ export const productController = {
     }
   },
 };
+
+export async function getPublicProductsController(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+
+    const query = publicProductQuerySchema.parse(
+      Object.fromEntries(searchParams),
+    );
+
+    const { products, pagination } =
+      await productService.getPublicProducts(query);
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Products retrieved successfully",
+        data: products,
+        pagination,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    return handleError(error);
+  }
+}
+
+export async function getPublicProductDetailController(request, { params }) {
+  try {
+    const { slug } = await params;
+
+    const product = await productService.getPublicProductBySlug(slug);
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Product retrieved successfully",
+        data: product,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    return handleError(error);
+  }
+}

@@ -63,3 +63,72 @@ export const updateProductSchema = z
   })
   .partial()
   .strict();
+const publicBooleanSchema = z
+  .enum(["true", "false"])
+  .transform((value) => value === "true");
+
+const publicPriceSchema = z.coerce
+  .number()
+  .int()
+  .min(0)
+  .max(Number.MAX_SAFE_INTEGER);
+
+export const publicProductQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+
+    limit: z.coerce.number().int().min(1).max(100).default(12),
+
+    search: z.string().trim().max(100).optional(),
+
+    category: z.string().trim().min(1).max(100).optional(),
+
+    categories: z
+      .string()
+      .max(2000)
+      .transform((value) => [
+        ...new Set(
+          value
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean),
+        ),
+      ])
+      .pipe(z.array(z.string().min(1).max(100)).min(1).max(20))
+      .optional(),
+
+    minPrice: publicPriceSchema.optional(),
+
+    maxPrice: publicPriceSchema.optional(),
+
+    inStock: publicBooleanSchema.optional(),
+
+    discounted: publicBooleanSchema.optional(),
+
+    featured: publicBooleanSchema.optional(),
+
+    sort: z
+      .enum(["featured", "price-asc", "price-desc", "discount", "newest"])
+      .default("featured"),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined &&
+      data.minPrice > data.maxPrice
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["maxPrice"],
+        message: "Maximum price must be greater than or equal to minimum price",
+      });
+    }
+
+    if (data.category && data.categories) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["categories"],
+        message: "Use category or categories, not both",
+      });
+    }
+  });

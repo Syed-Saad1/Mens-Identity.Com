@@ -40,14 +40,14 @@ export function handleError(error) {
         });
     }
   }
-  console.error("Unhandled API error:", {
-    // name: error?.name,
-    // code: error?.code,
-    name: error?.name,
-    message: error?.message,
-    code: error?.code,
-    stack: error?.stack,
-  });
+
+
+
+
+
+
+
+
 
   return ApiResponse.error({
     message: "Something went wrong",

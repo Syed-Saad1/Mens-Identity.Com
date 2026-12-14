@@ -1,35 +1,38 @@
+import "server-only";
+
 import { prisma } from "@/lib/prisma";
 
 export const variantRepository = {
-  create: (data) => {
-    return prisma.productVariant.create({
+  create: (data, db = prisma) => {
+    return db.productVariant.create({
       data,
     });
   },
 
-  findById: (id) => {
-    return prisma.productVariant.findUnique({
+  findById: (id, db = prisma) => {
+    return db.productVariant.findUnique({
       where: { id },
     });
   },
 
-  findBySku: (sku) => {
-    return prisma.productVariant.findUnique({
+  findBySku: (sku, db = prisma) => {
+    return db.productVariant.findUnique({
       where: { sku },
     });
   },
 
-  findByProductId: (productId) => {
-    return prisma.productVariant.findMany({
+  findByProductId: (productId, db = prisma) => {
+    return db.productVariant.findMany({
       where: { productId },
+
       orderBy: {
         createdAt: "asc",
       },
     });
   },
 
-  findByOptionKey: (productId, optionKey) => {
-    return prisma.productVariant.findUnique({
+  findByOptionKey: (productId, optionKey, db = prisma) => {
+    return db.productVariant.findUnique({
       where: {
         productId_optionKey: {
           productId,
@@ -39,23 +42,93 @@ export const variantRepository = {
     });
   },
 
-  update: (id, data) => {
-    return prisma.productVariant.update({
+  update: (id, data, db = prisma) => {
+    return db.productVariant.update({
       where: { id },
       data,
     });
   },
 
-  deactivate: (id) => {
-    return prisma.productVariant.update({
+  deactivate: (id, db = prisma) => {
+    return db.productVariant.update({
       where: { id },
+
       data: {
         isActive: false,
       },
     });
   },
 
-  count: (where = {}) => {
-    return prisma.productVariant.count({ where });
+  count: (where = {}, db = prisma) => {
+    return db.productVariant.count({
+      where,
+    });
+  },
+
+  findForCart(variantId, db = prisma) {
+    return db.productVariant.findUnique({
+      where: {
+        id: variantId,
+      },
+
+      include: {
+        product: {
+          include: {
+            category: true,
+          },
+        },
+      },
+    });
+  },
+
+  async deductStock(item, db = prisma) {
+    const expectedDiscountPrice = item.unitPrice - item.discountPerUnit;
+
+    return db.productVariant.updateMany({
+      where: {
+        id: item.variantId,
+        isActive: true,
+        price: item.unitPrice,
+
+        ...(item.discountPerUnit > 0
+          ? {
+              discountPrice: expectedDiscountPrice,
+            }
+          : {
+              OR: [
+                { discountPrice: null },
+                { discountPrice: { isSet: false } },
+              ],
+            }),
+
+        stock: {
+          gte: item.quantity,
+        },
+      },
+
+      data: {
+        stock: {
+          decrement: item.quantity,
+        },
+      },
+    });
+  },
+
+  async restoreStock(variantId, quantity, db = prisma) {
+    return db.productVariant.updateMany({
+      where: {
+        id: variantId,
+
+        stock: {
+          lte: 2147483647 - quantity,
+        },
+      },
+
+      data: {
+        stock: {
+          increment: quantity,
+        },
+      },
+    });
   },
 };

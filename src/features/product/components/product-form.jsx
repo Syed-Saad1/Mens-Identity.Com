@@ -71,7 +71,7 @@ export default function ProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Main Column */}
+        {                 }
         <div className="space-y-6 lg:col-span-2">
           <section className={cardClass}>
             <h2 className="font-semibold text-slate-900">
@@ -134,7 +134,7 @@ export default function ProductForm({
             </div>
           </section>
 
-          {/* Image Upload */}
+          {                  }
           <section className={cardClass}>
             <ProductImageUpload
               images={form.images}
@@ -145,7 +145,7 @@ export default function ProductForm({
           </section>
         </div>
 
-        {/* Sidebar Column */}
+        {                    }
         <div className="space-y-6">
           <section className={cardClass}>
             <h2 className="font-semibold text-slate-900">Organization</h2>
@@ -204,7 +204,7 @@ export default function ProductForm({
             </div>
           </section>
 
-          {/* Variant Information */}
+          {                         }
           <section className={cardClass}>
             <Layers size={24} className="text-slate-500" />
 
@@ -228,7 +228,7 @@ export default function ProductForm({
         </div>
       </div>
 
-      {/* Form Actions */}
+      {                  }
       <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
         <Link
           href="/admin/products"

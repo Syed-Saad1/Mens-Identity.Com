@@ -44,8 +44,8 @@ export default function ProductImageUpload({
 
           onChange([...uploadedImages]);
         } catch {
-          // Upload hook handles the error notification.
-          // Continue uploading remaining files.
+
+
         }
       }
 

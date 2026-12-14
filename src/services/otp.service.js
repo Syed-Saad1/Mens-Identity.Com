@@ -253,12 +253,7 @@ export async function forgotPassword(data) {
 
   try {
     await sendPasswordResetOtp(user);
-  } catch (error) {
-    console.error("Password recovery OTP failed", {
-      name: error.name,
-      code: error.code,
-    });
-  }
+  } catch {}
 }
 
 export async function resetPassword(data) {

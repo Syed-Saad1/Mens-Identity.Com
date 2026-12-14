@@ -20,11 +20,4 @@ export const transporter = nodemailer.createTransport({
 });
 try {
   await transporter.verify();
-} catch (error) {
-  console.error("SMTP Error:", {
-    code: error.code,
-    message: error.message,
-    response: error.response,
-    responseCode: error.responseCode,
-  });
-}
+} catch {}

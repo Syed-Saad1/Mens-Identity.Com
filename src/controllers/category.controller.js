@@ -1,20 +1,20 @@
 import "server-only";
-
 import * as categoryService from "@/services/category.service";
-
+import { getPublicCategories } from "@/services/category.service";
 import {
   createCategorySchema,
   updateCategorySchema,
   categoryIdSchema,
   categoryQuerySchema,
 } from "@/validators/category.validator";
-
 import { ApiResponse } from "@/utils/api/api-response";
 import {
   validateBody,
   validateParams,
   validateQuery,
 } from "@/utils/api/validate-request";
+import { handleError } from "@/utils/api/error-handler";
+import { NextResponse } from "next/server";
 
 export async function createCategoryController(request) {
   const data = await validateBody(request, createCategorySchema);
@@ -27,7 +27,6 @@ export async function createCategoryController(request) {
     status: 201,
   });
 }
-
 export async function getCategoriesController(request) {
   const query = await validateQuery(request, categoryQuerySchema);
 
@@ -43,7 +42,6 @@ export async function getCategoriesController(request) {
 
   return response;
 }
-
 export async function getCategoryByIdController(request, context) {
   const { id } = await validateParams(context, categoryIdSchema);
 
@@ -59,7 +57,22 @@ export async function getCategoryByIdController(request, context) {
 
   return response;
 }
+export async function getPublicCategoriesController() {
+  try {
+    const categories = await getPublicCategories();
 
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Categories retrieved successfully",
+        data: categories,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    return handleError(error);
+  }
+}
 export async function updateCategoryController(request, context) {
   const { id } = await validateParams(context, categoryIdSchema);
 
@@ -73,7 +86,6 @@ export async function updateCategoryController(request, context) {
     status: 200,
   });
 }
-
 export async function deleteCategoryController(request, context) {
   const { id } = await validateParams(context, categoryIdSchema);
 

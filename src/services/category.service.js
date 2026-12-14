@@ -1,9 +1,10 @@
 import "server-only";
 import { categoryRepository } from "@/repositories/category.repository";
-
 import { generateSlug } from "@/utils/slug";
 import { ApiError } from "@/utils/api/api-error";
-import { withTransaction } from "@/utils/api/transaction";
+import { prisma } from "@/lib/prisma";
+import { runTransaction } from "@/utils/database/run-transaction";
+import { lockCategory } from "@/utils/database/catalog-lock";
 
 function categoryNotFound() {
   return new ApiError({
@@ -12,7 +13,6 @@ function categoryNotFound() {
     status: 404,
   });
 }
-
 export async function createCategory(data) {
   const slug = generateSlug(data.name);
 
@@ -39,9 +39,8 @@ export async function createCategory(data) {
     slug,
   });
 }
-
-export async function getCategoryById(id) {
-  const category = await categoryRepository.findById(id);
+export async function getCategoryById(id, db = prisma) {
+  const category = await categoryRepository.findById(id, db);
 
   if (!category) {
     throw categoryNotFound();
@@ -49,7 +48,6 @@ export async function getCategoryById(id) {
 
   return category;
 }
-
 export async function getCategories(query) {
   const { page, limit, search, status } = query;
 
@@ -98,30 +96,23 @@ export async function getCategories(query) {
     },
   };
 }
-
-export async function updateCategory(id, data) {
-  await getCategoryById(id);
-
-  return categoryRepository.update(id, data);
+export async function getPublicCategories() {
+  return categoryRepository.findPublicCategories();
 }
+export async function updateCategory(id, data) {
+  return runTransaction(async (tx) => {
+    await getCategoryById(id, tx);
 
+    await lockCategory(id, tx);
+
+    return categoryRepository.update(id, data, tx);
+  });
+}
 export async function deleteCategory(id) {
-  return withTransaction(async (tx) => {
-    const category = await tx.category.findUnique({
-      where: { id },
-      select: { id: true },
-    });
+  return runTransaction(async (tx) => {
+    await getCategoryById(id, tx);
 
-    if (!category) {
-      throw categoryNotFound();
-    }
-
-    await tx.category.update({
-      where: { id },
-      data: {
-        updatedAt: new Date(),
-      },
-    });
+    await lockCategory(id, tx);
 
     const productCount = await categoryRepository.countProducts(id, tx);
 
