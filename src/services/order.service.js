@@ -1,20 +1,57 @@
 import "server-only";
-
 import { orderRepository } from "@/repositories/order.repository";
 import { cartRepository } from "@/repositories/cart.repository";
-import { variantRepository } from "@/repositories/variant.repository";
-
+import { checkoutRepository } from "@/repositories/checkout.repository";
+import { lockCheckoutCatalog } from "@/utils/database/catalog-lock";
 import { checkoutService } from "@/services/checkout.service";
 import { orderIdempotencyService } from "@/services/order-idempotency.service";
-
 import { generateOrderNumber } from "@/utils/checkout/order-number";
-
 import { runTransaction } from "@/utils/database/run-transaction";
 import { lockCustomerCheckout } from "@/utils/database/customer-lock";
-
 import { ApiError } from "@/utils/api/api-error";
-
+import { inventoryService } from "@/services/inventory.service";
+import { variantRepository } from "@/repositories/variant.repository";
 export const orderService = {
+  async getOrders(userId, { page = 1, limit = 10, status } = {}) {
+    const skip = (page - 1) * limit;
+
+    const [orders, total] = await Promise.all([
+      orderRepository.findByUserId(userId, {
+        skip,
+        take: limit,
+        status,
+      }),
+
+      orderRepository.countByUserId(userId, status),
+    ]);
+
+    return {
+      orders,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page * limit < total,
+        hasPreviousPage: page > 1,
+      },
+    };
+  },
+
+  async getOrderById(userId, orderId) {
+    const order = await orderRepository.findById(orderId, userId);
+
+    if (!order) {
+      throw new ApiError({
+        status: 404,
+        code: "ORDER_NOT_FOUND",
+        message: "Order not found",
+      });
+    }
+
+    return order;
+  },
+
   async placeOrder(userId, data) {
     const existingOrder = await orderIdempotencyService.findExistingOrder(
       userId,
@@ -44,13 +81,23 @@ export const orderService = {
           if (existingOrder) {
             return existingOrder;
           }
+          const cart = await checkoutRepository.findCart(userId, tx);
+
+          if (!cart || cart.items.length === 0) {
+            throw new ApiError({
+              status: 400,
+              code: "EMPTY_CART",
+              message: "Your cart is empty",
+            });
+          }
+
+          await lockCheckoutCatalog(cart.items, tx);
 
           const checkout = await checkoutService.validateCheckout(
             userId,
             data,
             tx,
           );
-
           const orderNumber = generateOrderNumber();
 
           const order = await orderRepository.createOrder(
@@ -131,10 +178,20 @@ export const orderService = {
         },
       );
     } catch (error) {
-      const recoveredOrder = await orderIdempotencyService.findExistingOrder(
-        userId,
-        data,
-      );
+      let recoveredOrder;
+
+      try {
+        recoveredOrder = await orderIdempotencyService.findExistingOrder(
+          userId,
+          data,
+        );
+      } catch (recoveryError) {
+        if (recoveryError?.code === "IDEMPOTENCY_KEY_CONFLICT") {
+          throw recoveryError;
+        }
+
+        throw error;
+      }
 
       if (recoveredOrder) {
         return recoveredOrder;
@@ -142,5 +199,26 @@ export const orderService = {
 
       throw error;
     }
+  },
+
+  async getOrderTracking(userId, orderId) {
+    const order = await this.getOrderById(userId, orderId);
+
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      trackingNumber: order.trackingNumber,
+
+      statusHistory: order.statusHistory.map((history) => ({
+        id: history.id,
+        previousStatus: history.previousStatus,
+        newStatus: history.newStatus,
+        createdAt: history.createdAt,
+      })),
+
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+    };
   },
 };

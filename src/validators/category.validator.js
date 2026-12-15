@@ -77,6 +77,7 @@ export const updateVariantSchema = z
     discountPrice: z.number().int().positive().nullable(),
     stock: z.number().int().nonnegative(),
     isActive: z.boolean(),
+    expectedStockVersion: z.number().int().min(0).max(2147483647).optional(),
   })
   .partial()
   .strict();

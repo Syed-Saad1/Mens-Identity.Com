@@ -239,6 +239,7 @@
 }
 
 body {
+  padding: 26px;
   @apply min-h-screen bg-background text-on-background font-body antialiased;
 }
 

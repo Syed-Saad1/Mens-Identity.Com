@@ -56,4 +56,29 @@ export const orderRepository = {
       },
     });
   },
+
+  findByUserId(userId, { skip = 0, take = 10, status } = {}, db = prisma) {
+    return db.order.findMany({
+      where: {
+        userId,
+        ...(status && { status }),
+      },
+      skip,
+      take,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: {
+        items: true,
+        verifiedPayments: true,
+      },
+    });
+  },
+
+  countByUserId(userId, status, db = prisma) {
+    return db.order.count({
+      where: {
+        userId,
+        ...(status && { status }),
+      },
+    });
+  },
 };

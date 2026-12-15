@@ -61,17 +61,7 @@ export const inventoryService = {
 
     validateInventoryItems(items);
 
-    for (const item of items) {
-      const result = await variantRepository.deductStock(item, tx);
-
-      if (result.count !== 1) {
-        throw new ApiError({
-          status: 409,
-          code: "INVENTORY_CONFLICT",
-          message: `Stock or pricing changed for ${item.productName}. Please review your cart.`,
-        });
-      }
-    }
+    await inventoryService.deductInventory(checkout.items, tx);
   },
 
   async restoreInventory(items, tx) {

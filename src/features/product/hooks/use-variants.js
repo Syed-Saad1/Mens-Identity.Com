@@ -32,24 +32,16 @@ export const useCreateVariant = () => {
   return useMutation({
     mutationFn: ({ productId, data }) => variantApi.create(productId, data),
 
-    onSuccess: (response, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.detail(variables.productId),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.lists(),
-      });
+    onSuccess: async (response, variables) => {
+      await invalidateVariantQueries(queryClient, variables.productId);
 
       toast.success(response.message || "Variant created successfully");
     },
-
     onError: (error) => {
       toast.error(error.response?.data?.message || "Failed to create variant");
     },
   });
 };
-
 export const useUpdateVariant = () => {
   const queryClient = useQueryClient();
 
@@ -57,20 +49,38 @@ export const useUpdateVariant = () => {
     mutationFn: ({ productId, variantId, data }) =>
       variantApi.update(productId, variantId, data),
 
-    onSuccess: (response, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.detail(variables.productId),
-      });
+    retry: false,
 
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.lists(),
-      });
+    onSuccess: async (response, variables) => {
+      await invalidateVariantQueries(
+        queryClient,
+        variables.productId,
+        variables.variantId,
+      );
 
       toast.success(response.message || "Variant updated successfully");
     },
 
-    onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to update variant");
+    onError: async (error, variables) => {
+      const response = error.response?.data;
+
+      const errorCode = response?.code ?? response?.error?.code;
+
+      if (errorCode === "STOCK_VERSION_CONFLICT") {
+        await invalidateVariantQueries(
+          queryClient,
+          variables.productId,
+          variables.variantId,
+        );
+
+        toast.error(
+          "Stock has changed. Cancel and reopen the edit form to review the latest inventory.",
+        );
+
+        return;
+      }
+
+      toast.error(response?.message || "Failed to update variant");
     },
   });
 };
@@ -82,18 +92,15 @@ export const useDeleteVariant = () => {
     mutationFn: ({ productId, variantId }) =>
       variantApi.delete(productId, variantId),
 
-    onSuccess: (response, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.detail(variables.productId),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.lists(),
-      });
+    onSuccess: async (response, variables) => {
+      await invalidateVariantQueries(
+        queryClient,
+        variables.productId,
+        variables.variantId,
+      );
 
       toast.success(response.message || "Variant deactivated successfully");
     },
-
     onError: (error) => {
       toast.error(
         error.response?.data?.message || "Failed to deactivate variant",
@@ -101,3 +108,26 @@ export const useDeleteVariant = () => {
     },
   });
 };
+function invalidateVariantQueries(queryClient, productId, variantId) {
+  return Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.products.detail(productId),
+    }),
+
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.products.lists(),
+    }),
+
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.products.variants(productId),
+    }),
+
+    ...(variantId
+      ? [
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.products.variant(productId, variantId),
+          }),
+        ]
+      : []),
+  ]);
+}

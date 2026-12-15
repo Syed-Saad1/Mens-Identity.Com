@@ -1,5 +1,5 @@
 import "server-only";
-
+import { ApiError } from "@/utils/api/api-error";
 export async function lockCategory(categoryId, tx) {
   await tx.category.update({
     where: {
@@ -35,9 +35,16 @@ export async function lockProduct(productId, tx) {
     },
   });
 }
-
 export async function lockCheckoutCatalog(items, tx) {
   const variantIds = [...new Set(items.map((item) => item.variantId))];
+
+  if (variantIds.length === 0) {
+    throw new ApiError({
+      status: 400,
+      code: "EMPTY_CART",
+      message: "Your cart is empty",
+    });
+  }
 
   const variants = await tx.productVariant.findMany({
     where: {
@@ -47,6 +54,7 @@ export async function lockCheckoutCatalog(items, tx) {
     },
 
     select: {
+      id: true,
       productId: true,
 
       product: {
@@ -56,6 +64,18 @@ export async function lockCheckoutCatalog(items, tx) {
       },
     },
   });
+
+  if (
+    variants.length !== variantIds.length ||
+    variants.some((variant) => !variant.product?.categoryId)
+  ) {
+    throw new ApiError({
+      status: 409,
+      code: "CATALOG_CONFLICT",
+      message:
+        "Some products are no longer available. Please review your cart.",
+    });
+  }
 
   const categoryIds = [
     ...new Set(variants.map((variant) => variant.product.categoryId)),

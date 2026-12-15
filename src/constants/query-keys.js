@@ -1,4 +1,30 @@
 export const queryKeys = {
+  addresses: {
+    all: ["addresses"],
+
+    lists: (userId) => ["addresses", userId, "list"],
+
+    detail: (userId, id) => ["addresses", userId, "detail", id],
+  },
+
+  checkout: {
+    all: ["checkout"],
+
+    user: (userId) => ["checkout", userId],
+  },
+  orders: {
+    all: ["orders"],
+
+    user: (userId) => ["orders", userId],
+
+    lists: (userId) => ["orders", userId, "list"],
+
+    list: (userId, params = {}) => ["orders", userId, "list", params],
+
+    detail: (userId, id) => ["orders", userId, "detail", id],
+
+    tracking: (userId, id) => ["orders", userId, "tracking", id],
+  },
   health: ["health"],
   products: {
     all: ["products"],
@@ -10,7 +36,16 @@ export const queryKeys = {
   },
   orders: {
     all: ["orders"],
-    detail: (id) => ["orders", "detail", id],
+
+    user: (userId) => ["orders", userId],
+
+    lists: (userId) => ["orders", userId, "list"],
+
+    list: (userId, params = {}) => ["orders", userId, "list", params],
+
+    detail: (userId, id) => ["orders", userId, "detail", id],
+
+    tracking: (userId, id) => ["orders", userId, "tracking", id],
   },
   auth: {
     me: ["auth", "me"],
@@ -76,7 +111,6 @@ export const queryKeys = {
 
     productDetail: (slug) => ["storefront", "products", "detail", slug],
   },
-
   cart: {
     all: ["cart"],
 

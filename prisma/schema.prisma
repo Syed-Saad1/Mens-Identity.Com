@@ -75,6 +75,7 @@ model User {
   role               Role                 @default(CUSTOMER)
   status             UserStatus           @default(ACTIVE)
   emailVerifiedAt    DateTime?
+  checkoutVersion    Int                  @default(0)
   sessions           Session[]
   orders             Order[]
   orderStatusUpdates OrderStatusHistory[]
@@ -167,6 +168,7 @@ model ProductVariant {
   image         String?
   price         Int
   discountPrice Int?
+  stockVersion  Int         @default(0)
   stock         Int         @default(0)
   isActive      Boolean     @default(true)
   productId     String      @db.ObjectId
@@ -227,25 +229,25 @@ model Order {
   orderNumber    String @unique
   idempotencyKey String
 
-  userId String @db.ObjectId
-  user   User   @relation(fields: [userId], references: [id])
-
-  status             OrderStatus          @default(PENDING)
-  requestFingerprint String?
-  subtotal           Int
-  discountAmount     Int                  @default(0)
-  shippingAmount     Int                  @default(360)
-  totalAmount        Int
-  currency           String               @default("PKR")
-  deliveryAddress    DeliveryAddress
-  customerNote       String?
-  trackingNumber     String?
-  items              OrderItem[]
-  statusHistory      OrderStatusHistory[]
-  verifiedPayments   Payment[]
-  auditLogs          AuditLog[]
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
+  userId              String               @db.ObjectId
+  user                User                 @relation(fields: [userId], references: [id])
+  inventoryRestoredAt DateTime?
+  status              OrderStatus          @default(PENDING)
+  requestFingerprint  String?
+  subtotal            Int
+  discountAmount      Int                  @default(0)
+  shippingAmount      Int                  @default(360)
+  totalAmount         Int
+  currency            String               @default("PKR")
+  deliveryAddress     DeliveryAddress
+  customerNote        String?
+  trackingNumber      String?
+  items               OrderItem[]
+  statusHistory       OrderStatusHistory[]
+  verifiedPayments    Payment[]
+  auditLogs           AuditLog[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])

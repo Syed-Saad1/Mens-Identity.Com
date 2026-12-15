@@ -112,23 +112,19 @@ export const publicProductQuerySchema = z
       .default("featured"),
   })
   .superRefine((data, ctx) => {
-    if (
-      data.minPrice !== undefined &&
-      data.maxPrice !== undefined &&
-      data.minPrice > data.maxPrice
-    ) {
+    if (data.stock !== undefined && data.expectedStockVersion === undefined) {
       ctx.addIssue({
         code: "custom",
-        path: ["maxPrice"],
-        message: "Maximum price must be greater than or equal to minimum price",
+        path: ["expectedStockVersion"],
+        message: "Stock version is required when updating stock",
       });
     }
 
-    if (data.category && data.categories) {
+    if (data.stock === undefined && data.expectedStockVersion !== undefined) {
       ctx.addIssue({
         code: "custom",
-        path: ["categories"],
-        message: "Use category or categories, not both",
+        path: ["stock"],
+        message: "Stock quantity is required",
       });
     }
   });

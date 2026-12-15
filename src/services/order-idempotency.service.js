@@ -27,11 +27,12 @@ export const orderIdempotencyService = {
     const requestFingerprint = generateOrderRequestFingerprint(userId, data);
 
     if (existingOrder.requestFingerprint !== requestFingerprint) {
-      throw new ApiError(
-        409,
-        "IDEMPOTENCY_KEY_CONFLICT",
-        "This idempotency key has already been used for a different or unverifiable order request",
-      );
+      throw new ApiError({
+        status: 409,
+        code: "IDEMPOTENCY_KEY_CONFLICT",
+        message:
+          "This idempotency key has already been used for a different or unverifiable order request",
+      });
     }
 
     return existingOrder;

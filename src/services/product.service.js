@@ -1,10 +1,13 @@
+import "server-only";
 import { productRepository } from "@/repositories/product.repository";
 import { variantRepository } from "@/repositories/variant.repository";
 import { generateSlug, generateOptionKey } from "@/utils/product.utils";
 import { HTTP_STATUS } from "@/constants/http-status";
 import { categoryRepository } from "@/repositories/category.repository";
 import { ApiError } from "@/utils/api/api-error";
-
+import { prisma } from "@/lib/prisma";
+import { runTransaction } from "@/utils/database/run-transaction";
+import { lockCategory, lockProduct } from "@/utils/database/catalog-lock";
 function getPublicProductWhere() {
   return {
     status: "ACTIVE",
@@ -31,107 +34,114 @@ function getPublicProductWhere() {
 
 export const productService = {
   async create(data) {
-    const { variants = [], categoryId, ...productData } = data;
-
-    const category = await categoryRepository.findById(categoryId);
-
-    if (!category) {
-      throw new ApiError({
-        message: "Category not found",
-        status: HTTP_STATUS.NOT_FOUND,
-        code: "CATEGORY_NOT_FOUND",
-      });
-    }
-
-    if (!category.isActive) {
-      throw new ApiError({
-        message: "Category is inactive",
-        status: 400,
-        code: "CATEGORY_INACTIVE",
-      });
-    }
-
-    const slug = generateSlug(productData.name);
-
-    if (!slug) {
-      throw new ApiError({
-        message: "Unable to generate product slug",
-        status: 400,
-        code: "INVALID_PRODUCT_SLUG",
-      });
-    }
-
-    const existingProduct = await productRepository.findBySlug(slug);
-
-    if (existingProduct) {
-      throw new ApiError({
-        message: "Product slug already exists",
-        status: 409,
-        code: "PRODUCT_ALREADY_EXISTS",
-      });
-    }
-
-    const preparedVariants = [];
-    const skuSet = new Set();
-    const optionKeySet = new Set();
-
-    for (const variant of variants) {
-      const sku = variant.sku.trim().toUpperCase();
-
-      const optionKey = generateOptionKey(variant.color, variant.size);
-
-      if (skuSet.has(sku)) {
-        throw new ApiError({
-          message: `Duplicate SKU: ${sku}`,
-          status: 409,
-          code: "DUPLICATE_SKU",
-        });
-      }
-
-      if (optionKeySet.has(optionKey)) {
-        throw new ApiError({
-          message: "Duplicate variant combination",
-          status: 409,
-          code: "DUPLICATE_VARIANT_COMBINATION",
-        });
-      }
-
-      const existingSku = await variantRepository.findBySku(sku);
-
-      if (existingSku) {
-        throw new ApiError({
-          message: `SKU already exists: ${sku}`,
-          status: 409,
-          code: "SKU_ALREADY_EXISTS",
-        });
-      }
-
-      skuSet.add(sku);
-      optionKeySet.add(optionKey);
-
-      preparedVariants.push({
-        ...variant,
-        sku,
-        optionKey,
-      });
-    }
-
     try {
-      return await productRepository.create({
-        ...productData,
-        slug,
-        status: "DRAFT",
-        deletedAt: null,
+      return await runTransaction(async (tx) => {
+        const { variants = [], categoryId, ...productData } = data;
 
-        category: {
-          connect: {
-            id: categoryId,
+        const category = await categoryRepository.findById(categoryId, tx);
+
+        if (!category) {
+          throw new ApiError({
+            message: "Category not found",
+            status: HTTP_STATUS.NOT_FOUND,
+            code: "CATEGORY_NOT_FOUND",
+          });
+        }
+
+        await lockCategory(categoryId, tx);
+
+        if (!category.isActive) {
+          throw new ApiError({
+            message: "Category is inactive",
+            status: 400,
+            code: "CATEGORY_INACTIVE",
+          });
+        }
+
+        const slug = generateSlug(productData.name);
+
+        if (!slug) {
+          throw new ApiError({
+            message: "Unable to generate product slug",
+            status: 400,
+            code: "INVALID_PRODUCT_SLUG",
+          });
+        }
+
+        const existingProduct = await productRepository.findBySlug(slug, tx);
+
+        if (existingProduct) {
+          throw new ApiError({
+            message: "Product slug already exists",
+            status: 409,
+            code: "PRODUCT_ALREADY_EXISTS",
+          });
+        }
+
+        const preparedVariants = [];
+        const skuSet = new Set();
+        const optionKeySet = new Set();
+
+        for (const variant of variants) {
+          const sku = variant.sku.trim().toUpperCase();
+
+          const optionKey = generateOptionKey(variant.color, variant.size);
+
+          if (skuSet.has(sku)) {
+            throw new ApiError({
+              message: `Duplicate SKU: ${sku}`,
+              status: 409,
+              code: "DUPLICATE_SKU",
+            });
+          }
+
+          if (optionKeySet.has(optionKey)) {
+            throw new ApiError({
+              message: "Duplicate variant combination",
+              status: 409,
+              code: "DUPLICATE_VARIANT_COMBINATION",
+            });
+          }
+
+          const existingSku = await variantRepository.findBySku(sku, tx);
+
+          if (existingSku) {
+            throw new ApiError({
+              message: `SKU already exists: ${sku}`,
+              status: 409,
+              code: "SKU_ALREADY_EXISTS",
+            });
+          }
+
+          skuSet.add(sku);
+          optionKeySet.add(optionKey);
+
+          preparedVariants.push({
+            ...variant,
+            sku,
+            optionKey,
+          });
+        }
+
+        return productRepository.create(
+          {
+            ...productData,
+            slug,
+            status: "DRAFT",
+            deletedAt: null,
+
+            category: {
+              connect: {
+                id: categoryId,
+              },
+            },
+
+            variants: {
+              create: preparedVariants,
+            },
           },
-        },
-
-        variants: {
-          create: preparedVariants,
-        },
+          tx,
+        );
       });
     } catch (error) {
       if (error.code === "P2002") {
@@ -146,8 +156,8 @@ export const productService = {
     }
   },
 
-  async getById(id) {
-    const product = await productRepository.findById(id);
+  async getById(id, db = prisma) {
+    const product = await productRepository.findById(id, db);
 
     if (!product) {
       throw new ApiError({
@@ -161,9 +171,15 @@ export const productService = {
   },
 
   async remove(id) {
-    await this.getById(id);
+    return runTransaction(async (tx) => {
+      const product = await this.getById(id, tx);
 
-    return productRepository.softDelete(id);
+      await lockCategory(product.categoryId, tx);
+
+      await lockProduct(id, tx);
+
+      return productRepository.softDelete(id, tx);
+    });
   },
 
   async getAll(query) {
@@ -246,115 +262,154 @@ export const productService = {
   },
 
   async update(id, data) {
-    const product = await this.getById(id);
+    return runTransaction(async (tx) => {
+      const product = await this.getById(id, tx);
 
-    const { categoryId, ...updateData } = data;
+      const { categoryId, ...updateData } = data;
 
-    if (categoryId !== undefined) {
-      const category = await categoryRepository.findById(categoryId);
+      const targetCategoryId = categoryId ?? product.categoryId;
 
-      if (!category) {
-        throw new ApiError({
-          message: "Category not found",
-          status: HTTP_STATUS.NOT_FOUND,
-          code: "CATEGORY_NOT_FOUND",
-        });
+      const categoryIds = [
+        ...new Set([product.categoryId, targetCategoryId]),
+      ].sort();
+
+      for (const id of categoryIds) {
+        const category = await categoryRepository.findById(id, tx);
+
+        if (!category) {
+          throw new ApiError({
+            message: "Category not found",
+            status: HTTP_STATUS.NOT_FOUND,
+            code: "CATEGORY_NOT_FOUND",
+          });
+        }
+
+        await lockCategory(id, tx);
+
+        if (
+          categoryId !== undefined &&
+          id === targetCategoryId &&
+          !category.isActive
+        ) {
+          throw new ApiError({
+            message: "Category is inactive",
+            status: 400,
+            code: "CATEGORY_INACTIVE",
+          });
+        }
       }
 
-      if (!category.isActive) {
-        throw new ApiError({
-          message: "Category is inactive",
-          status: 400,
-          code: "CATEGORY_INACTIVE",
-        });
+      await lockProduct(id, tx);
+
+      if (categoryId !== undefined) {
+        updateData.category = {
+          connect: {
+            id: categoryId,
+          },
+        };
       }
 
-      updateData.category = {
-        connect: {
-          id: categoryId,
-        },
-      };
-    }
+      const finalImages = data.images ?? product.images;
 
-    const finalImages = data.images ?? product.images;
-
-    if (product.status === "ACTIVE" && finalImages.length === 0) {
-      throw new ApiError({
-        message: "An active product must have at least one image",
-        status: 400,
-        code: "PRODUCT_IMAGE_REQUIRED",
-      });
-    }
-
-    return productRepository.update(id, updateData);
-  },
-
-  async updateStatus(id, status) {
-    const product = await this.getById(id);
-
-    if (status === "ACTIVE") {
-      const category = await categoryRepository.findById(product.categoryId);
-
-      if (!category || !category.isActive) {
+      if (product.status === "ACTIVE" && finalImages.length === 0) {
         throw new ApiError({
-          message: "Product category must be active",
-          status: 400,
-          code: "PRODUCT_CATEGORY_INACTIVE",
-        });
-      }
-
-      if (!product.name.trim() || !product.description.trim()) {
-        throw new ApiError({
-          message: "Product information is incomplete",
-          status: 400,
-          code: "PRODUCT_INFORMATION_INCOMPLETE",
-        });
-      }
-
-      if (product.images.length === 0) {
-        throw new ApiError({
-          message: "At least one product image is required",
+          message: "An active product must have at least one image",
           status: 400,
           code: "PRODUCT_IMAGE_REQUIRED",
         });
       }
 
-      const activeVariants = product.variants.filter(
-        (variant) => variant.isActive,
+      return productRepository.update(id, updateData, tx);
+    });
+  },
+
+  async updateStatus(id, status) {
+    return runTransaction(async (tx) => {
+      const product = await this.getById(id, tx);
+
+      const category = await categoryRepository.findById(
+        product.categoryId,
+        tx,
       );
 
-      if (activeVariants.length === 0) {
+      if (!category) {
         throw new ApiError({
-          message: "At least one active variant is required",
-          status: 400,
-          code: "ACTIVE_VARIANT_REQUIRED",
+          message: "Category not found",
+          status: 404,
+          code: "CATEGORY_NOT_FOUND",
         });
       }
 
-      const invalidVariant = activeVariants.some(
-        (variant) =>
-          variant.price <= 0 ||
-          variant.stock < 0 ||
-          (variant.discountPrice != null &&
-            (variant.discountPrice <= 0 ||
-              variant.discountPrice >= variant.price)),
-      );
+      await lockCategory(product.categoryId, tx);
 
-      if (invalidVariant) {
-        throw new ApiError({
-          message: "Product variant pricing or stock is invalid",
-          status: 400,
-          code: "INVALID_PRODUCT_VARIANT",
-        });
+      await lockProduct(id, tx);
+
+      if (status === "ACTIVE") {
+        if (!category.isActive) {
+          throw new ApiError({
+            message: "Product category must be active",
+            status: 400,
+            code: "PRODUCT_CATEGORY_INACTIVE",
+          });
+        }
+
+        if (!product.name.trim() || !product.description.trim()) {
+          throw new ApiError({
+            message: "Product information is incomplete",
+            status: 400,
+            code: "PRODUCT_INFORMATION_INCOMPLETE",
+          });
+        }
+
+        if (product.images.length === 0) {
+          throw new ApiError({
+            message: "At least one product image is required",
+            status: 400,
+            code: "PRODUCT_IMAGE_REQUIRED",
+          });
+        }
+
+        const activeVariants = product.variants.filter(
+          (variant) => variant.isActive,
+        );
+
+        if (activeVariants.length === 0) {
+          throw new ApiError({
+            message: "At least one active variant is required",
+            status: 400,
+            code: "ACTIVE_VARIANT_REQUIRED",
+          });
+        }
+
+        const invalidVariant = activeVariants.some(
+          (variant) =>
+            variant.price <= 0 ||
+            variant.stock < 0 ||
+            (variant.discountPrice != null &&
+              (variant.discountPrice <= 0 ||
+                variant.discountPrice >= variant.price)),
+        );
+
+        if (invalidVariant) {
+          throw new ApiError({
+            message: "Product variant pricing or stock is invalid",
+            status: 400,
+            code: "INVALID_PRODUCT_VARIANT",
+          });
+        }
       }
-    }
 
-    return productRepository.update(id, {
-      status,
+      return productRepository.update(
+        id,
+        {
+          status,
 
-      ...(status === "ARCHIVED" && {
-        isFeatured: false,
-      }),
+          ...(status === "ARCHIVED" && {
+            isFeatured: false,
+          }),
+        },
+        tx,
+      );
     });
   },
 

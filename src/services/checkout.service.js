@@ -25,11 +25,11 @@ function validateCartItem(item) {
     !product.category?.isActive ||
     !variant.isActive
   ) {
-    throw new ApiError(
-      409,
-      "PRODUCT_UNAVAILABLE",
-      "One or more cart items are unavailable",
-    );
+    throw new ApiError({
+      status: 409,
+      code: "PRODUCT_UNAVAILABLE",
+      message: "One or more cart items are unavailable",
+    });
   }
 
   if (
@@ -37,27 +37,27 @@ function validateCartItem(item) {
     item.quantity < 1 ||
     item.quantity > MAX_CART_ITEM_QUANTITY
   ) {
-    throw new ApiError(
-      409,
-      "INVALID_CART_QUANTITY",
-      `Invalid quantity for ${product.name}`,
-    );
+    throw new ApiError({
+      status: 409,
+      code: "INVALID_CART_QUANTITY",
+      message: `Invalid quantity for ${product.name}`,
+    });
   }
 
   if (variant.stock < item.quantity) {
-    throw new ApiError(
-      409,
-      "INSUFFICIENT_STOCK",
-      `Insufficient stock for ${product.name}`,
-    );
+    throw new ApiError({
+      status: 409,
+      code: "INSUFFICIENT_STOCK",
+      message: `Insufficient stock for ${product.name}`,
+    });
   }
 
   if (!Number.isInteger(variant.price) || variant.price <= 0) {
-    throw new ApiError(
-      409,
-      "INVALID_PRODUCT_PRICE",
-      `Invalid price for ${product.name}`,
-    );
+    throw new ApiError({
+      status: 409,
+      code: "INVALID_PRODUCT_PRICE",
+      message: `Invalid price for ${product.name}`,
+    });
   }
 
   if (
@@ -66,11 +66,11 @@ function validateCartItem(item) {
       variant.discountPrice <= 0 ||
       variant.discountPrice >= variant.price)
   ) {
-    throw new ApiError(
-      409,
-      "INVALID_DISCOUNT_PRICE",
-      `Invalid discount price for ${product.name}`,
-    );
+    throw new ApiError({
+      status: 409,
+      code: "INVALID_DISCOUNT_PRICE",
+      message: `Invalid discount price for ${product.name}`,
+    });
   }
 }
 
@@ -128,19 +128,19 @@ export const checkoutService = {
     );
 
     if (!address) {
-      throw new ApiError(
-        404,
-        "ADDRESS_NOT_FOUND",
-        "Delivery address not found",
-      );
+      throw new ApiError({
+        status: 404,
+        code: "ADDRESS_NOT_FOUND",
+        message: "Delivery address not found",
+      });
     }
 
     if (address.country !== "Pakistan") {
-      throw new ApiError(
-        409,
-        "UNSUPPORTED_DELIVERY_COUNTRY",
-        "Delivery is only available in Pakistan",
-      );
+      throw new ApiError({
+        status: 409,
+        code: "UNSUPPORTED_DELIVERY_COUNTRY",
+        message: "Delivery is only available in Pakistan",
+      });
     }
 
     const cart = await checkoutRepository.findCart(userId, db);
@@ -188,19 +188,19 @@ export const checkoutService = {
     const checkout = await this.prepareCheckout(userId, data, db);
 
     if (checkout.pricing.totalAmount !== data.expectedTotal) {
-      throw new ApiError(
-        409,
-        "CHECKOUT_PRICE_CHANGED",
-        "Checkout price has changed. Please review your order.",
-      );
+      throw new ApiError({
+        status: 409,
+        code: "CHECKOUT_PRICE_CHANGED",
+        message: "Checkout price has changed. Please review your order.",
+      });
     }
 
     if (checkout.checkoutFingerprint !== data.checkoutFingerprint) {
-      throw new ApiError(
-        409,
-        "CHECKOUT_CHANGED",
-        "Checkout information has changed. Please review your order.",
-      );
+      throw new ApiError({
+        status: 409,
+        code: "CHECKOUT_CHANGED",
+        message: "Checkout information has changed. Please review your order.",
+      });
     }
 
     return checkout;

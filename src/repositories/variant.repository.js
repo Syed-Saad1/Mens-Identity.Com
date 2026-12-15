@@ -43,9 +43,36 @@ export const variantRepository = {
   },
 
   update: (id, data, db = prisma) => {
+    const protectedFields = ["stock", "stockVersion", "expectedStockVersion"];
+
+    if (protectedFields.some((field) => Object.hasOwn(data, field))) {
+      throw new Error("Stock must be modified through inventory methods");
+    }
+
     return db.productVariant.update({
       where: { id },
       data,
+    });
+  },
+
+  async updateStock(variantId, stock, expectedStockVersion, db = prisma) {
+    return db.productVariant.updateMany({
+      where: {
+        id: variantId,
+
+        stockVersion: {
+          equals: expectedStockVersion,
+          lt: 2147483647,
+        },
+      },
+
+      data: {
+        stock,
+
+        stockVersion: {
+          increment: 1,
+        },
+      },
     });
   },
 
@@ -104,11 +131,19 @@ export const variantRepository = {
         stock: {
           gte: item.quantity,
         },
+
+        stockVersion: {
+          lt: 2147483647,
+        },
       },
 
       data: {
         stock: {
           decrement: item.quantity,
+        },
+
+        stockVersion: {
+          increment: 1,
         },
       },
     });
@@ -122,11 +157,19 @@ export const variantRepository = {
         stock: {
           lte: 2147483647 - quantity,
         },
+
+        stockVersion: {
+          lt: 2147483647,
+        },
       },
 
       data: {
         stock: {
           increment: quantity,
+        },
+
+        stockVersion: {
+          increment: 1,
         },
       },
     });

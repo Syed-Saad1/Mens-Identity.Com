@@ -36,11 +36,12 @@ export async function runTransaction(
       }
 
       if (attempt === MAX_TRANSACTION_ATTEMPTS) {
-        throw new ApiError(
-          409,
-          "TRANSACTION_CONFLICT",
-          "The operation conflicted with another request. Please try again.",
-        );
+        throw new ApiError({
+          status: 409,
+          code: "TRANSACTION_CONFLICT",
+          message:
+            "The operation conflicted with another request. Please try again.",
+        });
       }
 
       const delay = attempt * 100 + Math.floor(Math.random() * 50);

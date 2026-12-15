@@ -14,7 +14,10 @@ export default function VariantForm({
   isPending = false,
 }) {
   const isEdit = Boolean(initialData);
-
+  const [originalInventory] = useState(() => ({
+    stock: initialData?.stock ?? 0,
+    stockVersion: initialData?.stockVersion,
+  }));
   const [form, setForm] = useState({
     name: initialData?.name ?? "",
     sku: initialData?.sku ?? "",
@@ -57,10 +60,14 @@ export default function VariantForm({
       return setError("Enter a valid price.");
     }
 
-    if (form.stock === "" || !Number.isInteger(stock) || stock < 0) {
+    if (
+      form.stock === "" ||
+      !Number.isInteger(stock) ||
+      stock < 0 ||
+      stock > 2147483647
+    ) {
       return setError("Enter a valid stock quantity.");
     }
-
     if (
       discountPrice !== null &&
       (!Number.isInteger(discountPrice) ||
@@ -75,9 +82,25 @@ export default function VariantForm({
       sku: form.sku.trim().toUpperCase(),
       price,
       discountPrice,
-      stock,
       isActive: form.isActive,
     };
+
+    if (!isEdit) {
+      payload.stock = stock;
+    } else if (stock !== originalInventory.stock) {
+      if (
+        !Number.isInteger(originalInventory.stockVersion) ||
+        originalInventory.stockVersion < 0
+      ) {
+        return setError(
+          "Inventory version is missing. Refresh and reopen the form.",
+        );
+      }
+
+      payload.stock = stock;
+
+      payload.expectedStockVersion = originalInventory.stockVersion;
+    }
 
     for (const field of ["color", "size", "image"]) {
       const value = form[field].trim();
