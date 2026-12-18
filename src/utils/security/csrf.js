@@ -35,12 +35,6 @@ export function enforceCsrfProtection(request) {
   const requestOrigin = getRequestOrigin(request);
 
   if (!requestOrigin || requestOrigin !== securityConfig.appOrigin) {
-
-
-
-
-
-
     throw new ApiError({
       message: "Request origin is not allowed.",
       code: "CSRF_VALIDATION_FAILED",

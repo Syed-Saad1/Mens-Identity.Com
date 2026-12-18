@@ -13,7 +13,7 @@ import PaymentOrderSummary from "./PaymentOrderSummary";
 import { useAddress } from "@/hooks/use-addresses";
 import { useCart } from "@/features/cart/hooks/use-cart";
 
-const PAYMENT_METHODS = ["COD", "BANK_TRANSFER"];
+const PAYMENT_METHODS = ["COD", "STRIPE"];
 
 export default function PaymentSelectionClient({
   addressId,
@@ -164,7 +164,7 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
               <h1 className="text-[32px] font-bold">Payment Method</h1>
 
               <p className="text-sm text-slate-500 mt-1">
-                Choose Cash on Delivery or manual Bank Transfer in PKR.
+                Choose Cash on Delivery or secure online card payment in PKR.
               </p>
             </div>
 
@@ -176,8 +176,8 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
             />
 
             <PaymentMethodCard
-              method="BANK_TRANSFER"
-              selected={paymentMethod === "BANK_TRANSFER"}
+              method="STRIPE"
+              selected={paymentMethod === "STRIPE"}
               onSelect={setPaymentMethod}
               total={total}
             />

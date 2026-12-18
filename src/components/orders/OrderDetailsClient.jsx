@@ -1,22 +1,35 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Truck, Package } from "lucide-react";
+
+import {
+  ArrowLeft,
+  Truck,
+  Package,
+  CreditCard,
+  ArrowRight,
+  ShieldCheck,
+  LoaderCircle,
+} from "lucide-react";
 
 import { useOrder } from "@/hooks/use-orders";
+import { useCreateCheckoutSession } from "@/hooks/use-payment";
 
 import {
   formatPrice,
   formatOrderDate,
   formatPaymentMethod,
   getPaymentLabel,
+  canPayOrder,
 } from "@/utils/order-display";
+
+import { clearMatchingCheckoutAttempt } from "@/utils/checkout-attempt";
 
 import CustomerOrderGuard, { OrderPageMessage } from "./CustomerOrderGuard";
 
 import AccountOrderLayout from "./AccountOrderLayout";
 import OrderStatusBadge from "./OrderStatusBadge";
-
 const cardClass = "bg-white border border-slate-200 rounded-xl p-4 lg:p-6";
 
 export default function OrderDetailsClient({ orderId }) {
@@ -42,14 +55,116 @@ function OrderDetailsContent({ user, orderId }) {
     data: order,
     isPending,
     isError,
+    isFetching,
     error,
     refetch,
   } = useOrder(user.id, orderId);
 
+  const { mutateAsync: createCheckoutSession } = useCreateCheckoutSession(
+    user.id,
+  );
+
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+  const paymentLock = useRef(false);
+  const mounted = useRef(false);
+
+  const payment = order?.payments?.[0];
+
+  const isStripe = payment?.method === "STRIPE";
+
+  const canPay = canPayOrder(order);
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!order || isError || isFetching) return;
+
+    const shouldClear =
+      order.status === "CANCELLED" ||
+      payment?.method === "COD" ||
+      ["PAID", "CANCELLED", "REFUNDED"].includes(payment?.status);
+
+    if (shouldClear) {
+      try {
+        clearMatchingCheckoutAttempt(user.id, order.id);
+      } catch (error) {
+        console.error("Checkout cleanup failed:", error);
+      }
+    }
+  }, [
+    user.id,
+    order?.id,
+    order?.status,
+    payment?.method,
+    payment?.status,
+    isError,
+    isFetching,
+  ]);
+
+  async function handlePayNow() {
+    if (paymentLock.current || !canPayOrder(order) || isFetching) {
+      return;
+    }
+
+    paymentLock.current = true;
+    setIsPaying(true);
+    setPaymentError("");
+
+    let isRedirecting = false;
+
+    try {
+      const session = await createCheckoutSession(order.id);
+
+      if (session?.orderId !== order.id || !session?.checkoutUrl) {
+        throw new Error("Invalid Stripe Checkout Session.");
+      }
+
+      const checkoutUrl = new URL(session.checkoutUrl);
+
+      if (
+        checkoutUrl.protocol !== "https:" ||
+        checkoutUrl.hostname !== "checkout.stripe.com"
+      ) {
+        throw new Error("Invalid Stripe checkout URL.");
+      }
+
+      if (!mounted.current) return;
+
+      window.location.assign(checkoutUrl.href);
+
+      isRedirecting = true;
+    } catch (error) {
+      console.error("Stripe payment error:", error);
+
+      if (mounted.current) {
+        setPaymentError(
+          error.response?.data?.message ||
+            error.message ||
+            "Unable to initiate payment. Please try again.",
+        );
+
+        await refetch();
+      }
+    } finally {
+      if (!isRedirecting) {
+        paymentLock.current = false;
+
+        if (mounted.current) {
+          setIsPaying(false);
+        }
+      }
+    }
+  }
+
   if (isPending) {
     return <OrderPageMessage>Loading order details...</OrderPageMessage>;
   }
-
   if (isError || !order) {
     const unavailable = [403, 404].includes(error?.response?.status);
 
@@ -62,7 +177,6 @@ function OrderDetailsContent({ user, orderId }) {
     );
   }
 
-  const payment = order.payments?.[0];
   const address = order.deliveryAddress;
 
   const subtotal = order.subtotal - order.discountAmount;
@@ -126,6 +240,104 @@ function OrderDetailsContent({ user, orderId }) {
                 verified payment instructions are available.
               </div>
             )}
+
+          {isStripe && (
+            <div className={`${cardClass} flex flex-col gap-4`}>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <CreditCard size={22} className="text-primary" />
+
+                  <h2 className="font-semibold">Payment Information</h2>
+                </div>
+
+                <OrderStatusBadge status={payment.status} />
+              </div>
+
+              <div className="border-t border-slate-200 pt-4 flex flex-col gap-3 text-sm">
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-500">Payment Method</span>
+
+                  <span className="font-medium">Stripe</span>
+                </div>
+
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-500">{totalLabel}</span>
+
+                  <span className="font-semibold tabular-nums">
+                    {formatPrice(order.totalAmount)}
+                  </span>
+                </div>
+
+                {canPay && order.paymentExpiresAt && (
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-500">Payment Deadline</span>
+
+                    <span className="font-medium text-right">
+                      {formatOrderDate(order.paymentExpiresAt, true)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {canPay && (
+                <>
+                  <div className="border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm text-amber-900">
+                    Your payment is not yet confirmed. Continue to Stripe to
+                    complete your order payment.
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePayNow}
+                    disabled={isPaying || isFetching}
+                    className="w-full lg:w-auto lg:self-end min-h-11 px-6 bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
+                  >
+                    {isPaying ? (
+                      <LoaderCircle size={18} className="animate-spin" />
+                    ) : (
+                      <CreditCard size={18} />
+                    )}
+
+                    {isPaying ? "Redirecting to Stripe..." : "Pay Now"}
+
+                    {!isPaying && <ArrowRight size={18} />}
+                  </button>
+
+                  <div className="flex items-center justify-center lg:justify-end gap-2 text-xs text-slate-500">
+                    <ShieldCheck size={16} />
+                    Secure payment powered by Stripe
+                  </div>
+                </>
+              )}
+
+              {paymentError && (
+                <p role="alert" className="text-sm text-red-600">
+                  {paymentError}
+                </p>
+              )}
+
+              {payment.status === "PAID" && (
+                <div className="border border-green-200 bg-green-50 rounded-lg p-3 text-sm text-green-800">
+                  Your payment has been successfully verified.
+                </div>
+              )}
+
+              {order.status === "CANCELLED" && (
+                <div className="border border-slate-200 bg-slate-50 rounded-lg p-3 text-sm text-slate-600">
+                  This order has been cancelled. No further payment is required.
+                </div>
+              )}
+
+              {!canPay &&
+                order.status === "PENDING" &&
+                ["PENDING", "FAILED"].includes(payment.status) && (
+                  <div className="border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm text-amber-900">
+                    Online payment is currently unavailable for this order.
+                    Refresh your order status.
+                  </div>
+                )}
+            </div>
+          )}
 
           <div className={cardClass}>
             <h2 className="font-semibold border-b border-slate-200 pb-4">

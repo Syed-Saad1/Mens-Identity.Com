@@ -4,26 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-
+import { useCreateCheckoutSession } from "@/hooks/use-payment";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useCheckoutPreview } from "@/hooks/use-checkout";
 import { usePlaceOrder } from "@/hooks/use-orders";
 import { queryKeys } from "@/constants/query-keys";
-
 import { generateIdempotencyKey } from "@/utils/idempotency-key";
-
 import {
   getCheckoutAttempt,
   saveCheckoutAttempt,
   clearCheckoutAttempt,
 } from "@/utils/checkout-attempt";
-
 import CheckoutHeader from "./CheckoutHeader";
 import OrderReviewDetails from "./OrderReviewDetails";
 import OrderReviewSummary from "./OrderReviewSummary";
 
-const PAYMENT_METHODS = ["COD", "BANK_TRANSFER"];
-
+const PAYMENT_METHODS = ["COD", "STRIPE"];
 export default function OrderReviewClient({ addressId, paymentMethod }) {
   const router = useRouter();
 
@@ -97,7 +93,9 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
   const { mutateAsync: generatePreview } = useCheckoutPreview();
 
   const { mutateAsync: submitOrder } = usePlaceOrder(userId);
-
+  const { mutateAsync: createCheckoutSession } =
+    useCreateCheckoutSession(userId);
+  const [createdOrder, setCreatedOrder] = useState(null);
   const [preview, setPreview] = useState(null);
   const [pendingAttempt, setPendingAttempt] = useState(null);
 
@@ -133,6 +131,13 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
         if (savedAttempt) {
           if (active) {
             setPendingAttempt(savedAttempt);
+            setCreatedOrder(null);
+            if (savedAttempt.orderId) {
+              setCreatedOrder({
+                id: savedAttempt.orderId,
+                paymentMethod: savedAttempt.paymentMethod,
+              });
+            }
           }
 
           return;
@@ -175,24 +180,35 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
       }),
 
       queryClient.invalidateQueries({
-        queryKey: queryKeys.orders.lists(userId),
-      }),
-    ]);
-  }
-  async function refreshCustomerData() {
-    await Promise.allSettled([
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.cart.detail(userId),
-      }),
-
-      queryClient.invalidateQueries({
         queryKey: ["orders", userId],
       }),
     ]);
   }
+  async function redirectToStripe(orderId) {
+    const session = await createCheckoutSession(orderId);
+
+    if (session?.orderId !== orderId || !session?.checkoutUrl) {
+      throw new Error("Invalid Stripe Checkout Session.");
+    }
+
+    const checkoutUrl = new URL(session.checkoutUrl);
+
+    if (
+      checkoutUrl.protocol !== "https:" ||
+      checkoutUrl.hostname !== "checkout.stripe.com"
+    ) {
+      throw new Error("Invalid Stripe checkout URL.");
+    }
+
+    window.location.assign(checkoutUrl.href);
+  }
 
   async function handlePlaceOrder() {
-    if (actionLock.current || isLoading || (!preview && !pendingAttempt)) {
+    if (
+      actionLock.current ||
+      isLoading ||
+      (!preview && !pendingAttempt && !createdOrder)
+    ) {
       return;
     }
 
@@ -201,11 +217,16 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
     setError("");
 
     let payload;
+    let isRedirecting = false;
 
     try {
       payload = getCheckoutAttempt(userId) ?? pendingAttempt;
 
       if (!payload) {
+        if (!preview) {
+          throw new Error("Checkout details are unavailable.");
+        }
+
         payload = {
           addressId,
           paymentMethod,
@@ -219,21 +240,57 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
 
       setPendingAttempt(payload);
 
-      const order = await submitOrder(payload);
+      let orderId = payload.orderId ?? createdOrder?.id;
+      if (!orderId) {
+        const { orderId: storedOrderId, ...orderPayload } = payload;
 
-      if (!order?.id) {
-        throw new Error("Order response could not be verified.");
+        const order = await submitOrder(orderPayload);
+
+        if (!order?.id || !/^[a-fA-F0-9]{24}$/.test(order.id)) {
+          throw new Error("Order response could not be verified.");
+        }
+
+        orderId = order.id;
+        payload = {
+          ...payload,
+          orderId,
+        };
+
+        saveCheckoutAttempt(userId, payload);
+
+        if (mounted.current) {
+          setPendingAttempt(payload);
+
+          setCreatedOrder({
+            id: orderId,
+            paymentMethod: payload.paymentMethod,
+          });
+        }
       }
+      if (!mounted.current) {
+        return;
+      }
+      if (payload.paymentMethod === "COD") {
+        clearCheckoutAttempt(userId);
 
-      clearCheckoutAttempt(userId);
-
-      if (mounted.current) {
         router.replace(
-          `/checkout/success?orderId=${encodeURIComponent(order.id)}`,
+          `/checkout/success?orderId=${encodeURIComponent(orderId)}`,
         );
+
+        isRedirecting = true;
+        return;
       }
+
+      if (payload.paymentMethod === "STRIPE") {
+        await redirectToStripe(orderId);
+
+        isRedirecting = true;
+        return;
+      }
+
+      throw new Error("Unsupported payment method.");
     } catch (error) {
-      console.error("Order submission error:", error);
+      console.error("Checkout submission error:", error);
 
       if (payload) {
         try {
@@ -247,14 +304,16 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
         setError(
           error.response?.data?.message ||
             error.message ||
-            "Unable to confirm the order. Retry safely.",
+            "Unable to complete checkout. Please retry safely.",
         );
       }
     } finally {
-      actionLock.current = false;
+      if (!isRedirecting) {
+        actionLock.current = false;
 
-      if (mounted.current) {
-        setIsSubmitting(false);
+        if (mounted.current) {
+          setIsSubmitting(false);
+        }
       }
     }
   }
@@ -268,18 +327,31 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
   }
 
   if (pendingAttempt) {
+    const isOrderCreated = Boolean(pendingAttempt.orderId || createdOrder?.id);
+
+    const isStripe = pendingAttempt.paymentMethod === "STRIPE";
+
+    const orderId = pendingAttempt.orderId ?? createdOrder?.id;
+
+    const isPaymentPending = isOrderCreated && isStripe;
+
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 flex flex-col gap-4">
           <h2 className="text-xl font-semibold">
-            {isSubmitting
-              ? "Confirming Your Order"
-              : "Order Confirmation Pending"}
+            {isPaymentPending
+              ? "Complete Your Payment"
+              : isOrderCreated
+                ? "Order Created"
+                : "Order Confirmation Pending"}
           </h2>
 
           <p className="text-sm text-slate-500">
-            An order submission has already been started. Retry the same request
-            to confirm its result without creating a duplicate order.
+            {isPaymentPending
+              ? "Your order has been created. Continue to Stripe to complete your payment."
+              : isOrderCreated
+                ? "Your order has been successfully created."
+                : "An order submission has already been started. Retry the same request without creating a duplicate order."}
           </p>
 
           <p className="font-semibold">
@@ -298,8 +370,25 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
             disabled={isSubmitting}
             className="min-h-11 bg-primary text-white rounded-lg text-sm font-medium disabled:opacity-50"
           >
-            {isSubmitting ? "Confirming..." : "Retry Order Confirmation"}
+            {isSubmitting
+              ? isPaymentPending
+                ? "Redirecting to Stripe..."
+                : "Confirming..."
+              : isPaymentPending
+                ? "Continue to Payment"
+                : isOrderCreated
+                  ? "View Confirmation"
+                  : "Retry Order Confirmation"}
           </button>
+
+          {isOrderCreated && !isSubmitting && (
+            <Link
+              href={`/orders/${encodeURIComponent(orderId)}`}
+              className="text-sm text-center text-slate-600 hover:underline"
+            >
+              View Order Details
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -348,6 +437,7 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
 
           <OrderReviewSummary
             pricing={preview.pricing}
+            paymentMethod={preview.paymentMethod}
             onPlaceOrder={handlePlaceOrder}
             isPending={isSubmitting}
             disabled={!preview || isLoading}

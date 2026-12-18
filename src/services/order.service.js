@@ -9,6 +9,7 @@ import { generateOrderNumber } from "@/utils/checkout/order-number";
 import { runTransaction } from "@/utils/database/run-transaction";
 import { lockCustomerCheckout } from "@/utils/database/customer-lock";
 import { ApiError } from "@/utils/api/api-error";
+import { getOrderPaymentExpiry } from "@/utils/stripe.utils";
 import { inventoryService } from "@/services/inventory.service";
 import { variantRepository } from "@/repositories/variant.repository";
 export const orderService = {
@@ -104,10 +105,8 @@ export const orderService = {
             {
               userId,
               orderNumber,
-
               idempotencyKey: data.idempotencyKey,
               requestFingerprint,
-
               status: "PENDING",
 
               ...checkout.pricing,
@@ -115,10 +114,14 @@ export const orderService = {
               deliveryAddress: checkout.deliveryAddress,
 
               customerNote: data.customerNote?.trim() || null,
+
+              paymentExpiresAt:
+                checkout.paymentMethod === "STRIPE"
+                  ? getOrderPaymentExpiry()
+                  : null,
             },
             tx,
           );
-
           await orderRepository.createOrderItems(order.id, checkout.items, tx);
 
           for (const item of checkout.items) {

@@ -42,6 +42,7 @@ export function formatOrderDate(value, includeTime = false) {
 
 export function formatPaymentMethod(method) {
   if (method === "COD") return "Cash on Delivery";
+  if (method === "STRIPE") return "Credit / Debit Card (Stripe)";
   if (method === "BANK_TRANSFER") return "Bank Transfer";
 
   return "Unavailable";
@@ -51,8 +52,33 @@ export function getPaymentLabel(payment) {
   if (!payment) return "Unavailable";
 
   if (payment.status === "PAID") {
-    return payment.method === "COD" ? "COD Collected" : "Approved";
+    if (payment.method === "COD") return "COD Collected";
+    if (payment.method === "STRIPE") return "Paid";
+
+    return "Approved";
   }
 
   return formatStatus(payment.status);
+}
+
+export function canPayOrder(order) {
+  const payment = order?.payments?.[0];
+
+  if (
+    order?.status !== "PENDING" ||
+    payment?.method !== "STRIPE" ||
+    !["PENDING", "FAILED"].includes(payment?.status)
+  ) {
+    return false;
+  }
+
+  if (order.paymentExpiresAt) {
+    const deadline = new Date(order.paymentExpiresAt).getTime();
+
+    if (!Number.isFinite(deadline) || deadline <= Date.now()) {
+      return false;
+    }
+  }
+
+  return true;
 }

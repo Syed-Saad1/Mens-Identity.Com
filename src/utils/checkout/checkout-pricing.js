@@ -26,7 +26,7 @@ export function calculateCheckoutPricing(items) {
   );
 
   if (!isValid || totalAmount <= 0) {
-    new ApiError({
+    throw new ApiError({
       status: 409,
       code: "INVALID_CHECKOUT_PRICE",
       message: "Unable to calculate a valid checkout price",

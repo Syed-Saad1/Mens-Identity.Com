@@ -13,11 +13,6 @@ export async function checkDatabaseHealth() {
       database: "connected",
     };
   } catch {
-
-
-
-
-
     throw new ApiError({
       message: "Database connection failed",
       code: "DATABASE_UNAVAILABLE",

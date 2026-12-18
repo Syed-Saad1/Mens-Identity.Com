@@ -26,10 +26,12 @@ export function CategoryTable({ categories, onDelete }) {
                   <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
                     {category.image ? (
                       <Image
+                        height={200}
+                        width={100}
                         src={category.image}
                         alt={category.name}
                         loading="lazy"
-                        className="size-full object-cover"
+                        className="object-cover"
                       />
                     ) : (
                       <ImageIcon size={20} className="text-slate-400" />

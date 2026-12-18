@@ -83,13 +83,13 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
           <p className="text-sm font-medium">
             {paymentMethod === "COD"
               ? "Cash on Delivery (COD)"
-              : "Manual Bank Transfer"}
+              : "Credit / Debit Card (Stripe)"}
           </p>
 
           <p className="text-xs text-slate-500">
             {paymentMethod === "COD"
               ? "Pay in cash upon delivery."
-              : "Payment instructions will be provided when bank transfer is configured."}
+              : "You will be redirected to Stripe's secure checkout page after placing your order."}
           </p>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { addressIdSchema } from "./address.validation";
 
-export const paymentMethodSchema = z.enum(["COD", "BANK_TRANSFER"]);
+export const paymentMethodSchema = z.enum(["COD", "STRIPE"]);
 
 export const idempotencyKeySchema = z.string().uuid("Invalid idempotency key");
 

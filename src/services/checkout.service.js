@@ -146,7 +146,7 @@ export const checkoutService = {
     const cart = await checkoutRepository.findCart(userId, db);
 
     if (!cart || cart.items.length === 0) {
-      new ApiError({
+      throw new ApiError({
         status: 400,
         code: "CART_EMPTY",
         message: "Your shopping cart is empty",

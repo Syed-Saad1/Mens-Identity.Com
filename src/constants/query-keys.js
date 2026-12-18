@@ -116,4 +116,22 @@ export const queryKeys = {
 
     detail: (userId) => ["cart", "detail", userId],
   },
+  adminPayments: {
+    all: ["admin-payments"],
+
+    lists: (adminId) => ["admin-payments", adminId, "list"],
+
+    list: (adminId, params) => ["admin-payments", adminId, "list", params],
+
+    detail: (adminId, id) => ["admin-payments", adminId, "detail", id],
+  },
+  adminOrders: {
+    all: ["admin-orders"],
+
+    lists: (adminId) => ["admin-orders", adminId, "list"],
+
+    list: (adminId, params) => ["admin-orders", adminId, "list", params],
+
+    detail: (adminId, orderId) => ["admin-orders", adminId, "detail", orderId],
+  },
 };

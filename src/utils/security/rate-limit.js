@@ -14,10 +14,6 @@ async function checkLimit(limiter, identifier) {
   try {
     result = await limiter.limit(identifier);
   } catch {
-
-
-
-
     throw new ApiError({
       message: "Service temporarily unavailable. Please try again.",
       code: "RATE_LIMIT_UNAVAILABLE",
@@ -55,13 +51,12 @@ export async function enforceRateLimit(request, action) {
   }
 
   const ip = getClientIp(request);
-
+  throw new ApiError({
+    message: "Service temporarily unavailable.",
+    code: "RATE_LIMIT_UNAVAILABLE",
+    status: 503,
+  });
   if (!ip) {
-    throw new ApiError({
-      message: "Service temporarily unavailable.",
-      code: "RATE_LIMIT_UNAVAILABLE",
-      status: 503,
-    });
   }
 
   return checkLimit(limiter, `ip:${ip}`);

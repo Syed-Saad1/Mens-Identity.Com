@@ -40,18 +40,6 @@ export function handleError(error) {
         });
     }
   }
-
-
-
-
-
-
-
-
-
-  return ApiResponse.error({
-    message: "Something went wrong",
-    status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    code: "INTERNAL_SERVER_ERROR",
-  });
+  console.error("[API ERROR]:", error);
+  return ApiResponse.error(console.log("[API ERROR]:", error));
 }

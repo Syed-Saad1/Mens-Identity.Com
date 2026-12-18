@@ -1,5 +1,4 @@
-import { CheckCircle } from "lucide-react";
-
+import { CheckCircle, ArrowRight } from "lucide-react";
 function formatPrice(amount) {
   return `Rs. ${Number(amount).toLocaleString("en-PK")}`;
 }
@@ -22,17 +21,17 @@ function SummaryRow({ label, amount, discount = false, className = "" }) {
     </div>
   );
 }
-
 export default function OrderReviewSummary({
   pricing,
   onPlaceOrder,
   isPending,
   disabled,
+  paymentMethod,
 }) {
   const { subtotal, discountAmount, shippingAmount, totalAmount } = pricing;
 
   const discountedSubtotal = subtotal - discountAmount;
-
+  const isStripe = paymentMethod === "STRIPE";
   return (
     <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-4">
       <h2 className="hidden lg:block text-xl font-semibold border-b border-slate-200 pb-4">
@@ -77,11 +76,14 @@ export default function OrderReviewSummary({
         disabled={disabled || isPending}
         className="w-full min-h-11 lg:min-h-[48px] bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50"
       >
-        {isPending ? "Placing Order..." : "Place Order"}
+        {isPending
+          ? "Processing Order..."
+          : isStripe
+            ? "Place Order & Pay"
+            : "Place Order"}
 
-        <CheckCircle size={20} />
+        {isStripe ? <ArrowRight size={20} /> : <CheckCircle size={20} />}
       </button>
-
       <p className="hidden lg:block text-xs text-slate-500 text-center">
         By placing this order, you agree to Product&apos;s Terms &amp; Return
         Policy.

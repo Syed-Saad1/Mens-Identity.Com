@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Package } from "lucide-react";
-
+import { clearMatchingCheckoutAttempt } from "@/utils/checkout-attempt";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useOrder } from "@/hooks/use-orders";
 
@@ -110,13 +110,77 @@ function ConfirmationHeader() {
 }
 
 function ConfirmationContent({ user, orderId }) {
+  const [pollingExpired, setPollingExpired] = useState(false);
+
   const {
     data: order,
     isPending,
     isError,
+    isFetching,
     error,
     refetch,
-  } = useOrder(user.id, orderId);
+  } = useOrder(user.id, orderId, {
+    refetchInterval: (query) => {
+      const currentOrder = query.state.data;
+      const payment = currentOrder?.payments?.[0];
+
+      if (
+        pollingExpired ||
+        query.state.status === "error" ||
+        currentOrder?.status === "CANCELLED"
+      ) {
+        return false;
+      }
+
+      return payment?.method === "STRIPE" && payment?.status === "PENDING"
+        ? 3000
+        : false;
+    },
+  });
+
+  const payment = order?.payments?.[0];
+
+  const isVerifying =
+    order?.status !== "CANCELLED" &&
+    payment?.method === "STRIPE" &&
+    payment?.status === "PENDING";
+
+  // Stop automatic polling after two minutes.
+  useEffect(() => {
+    if (!isVerifying || pollingExpired) return;
+
+    const timeout = setTimeout(() => {
+      setPollingExpired(true);
+    }, 120000);
+
+    return () => clearTimeout(timeout);
+  }, [isVerifying, pollingExpired]);
+
+  // Clear only the matching completed checkout attempt.
+  useEffect(() => {
+    if (!order || isError || isFetching) return;
+
+    const shouldClear =
+      order.status === "CANCELLED" ||
+      payment?.method === "COD" ||
+      ["PAID", "CANCELLED", "REFUNDED"].includes(payment?.status);
+
+    if (shouldClear) {
+      try {
+        clearMatchingCheckoutAttempt(user.id, order.id);
+      } catch (error) {
+        console.error("Checkout cleanup failed:", error);
+      }
+    }
+  }, [
+    user.id,
+    order?.id,
+    order?.status,
+    payment?.method,
+    payment?.status,
+    isError,
+    isFetching,
+  ]);
 
   if (isPending) {
     return (
@@ -146,7 +210,16 @@ function ConfirmationContent({ user, orderId }) {
       <ConfirmationHeader />
 
       <main className="max-w-200 w-full mx-auto px-4 lg:px-8 py-6 lg:py-12 pb-12">
-        <OrderConfirmationCard order={order} user={user} />
+        <OrderConfirmationCard
+          order={order}
+          user={user}
+          isFetching={isFetching}
+          pollingExpired={pollingExpired}
+          onRefresh={() => {
+            setPollingExpired(false);
+            refetch();
+          }}
+        />
       </main>
     </div>
   );

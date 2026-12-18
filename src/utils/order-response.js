@@ -12,9 +12,11 @@ export function formatOrderResponse(order) {
 
     deliveryAddress: order.deliveryAddress,
     customerNote: order.customerNote,
-    trackingNumber: order.trackingNumber,
 
-    items: order.items.map((item) => ({
+    courierName: order.courierName ?? null,
+    trackingNumber: order.trackingNumber ?? null,
+
+    items: order.items?.map((item) => ({
       id: item.id,
       variantId: item.variantId,
       productName: item.productName,
@@ -29,7 +31,7 @@ export function formatOrderResponse(order) {
       totalPrice: item.totalPrice,
     })),
 
-    payments: order.verifiedPayments.map((payment) => ({
+    payments: (order.verifiedPayments ?? []).map((payment) => ({
       id: payment.id,
       method: payment.method,
       status: payment.status,

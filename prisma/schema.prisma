@@ -55,6 +55,16 @@ enum ProductStatus {
 enum PaymentMethod {
   COD
   BANK_TRANSFER
+  STRIPE
+}
+
+enum PaymentAttemptStatus {
+  CREATED
+  OPEN
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  EXPIRED
 }
 
 enum PaymentStatus {
@@ -67,25 +77,27 @@ enum PaymentStatus {
 }
 
 model User {
-  id                 String               @id @default(auto()) @map("_id") @db.ObjectId
-  name               String
-  email              String               @unique
-  passwordHash       String
-  phone              String?
-  role               Role                 @default(CUSTOMER)
-  status             UserStatus           @default(ACTIVE)
-  emailVerifiedAt    DateTime?
-  checkoutVersion    Int                  @default(0)
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  email           String     @unique
+  passwordHash    String
+  phone           String?
+  role            Role       @default(CUSTOMER)
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?
+  checkoutVersion Int        @default(0)
+
   sessions           Session[]
   orders             Order[]
   orderStatusUpdates OrderStatusHistory[]
   cart               Cart?
   addresses          Address[]
   otps               Otp[]
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
   verifiedPayments   Payment[]
   auditLogs          AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([role, status])
   @@index([createdAt])
@@ -225,10 +237,11 @@ model Address {
 }
 
 model Order {
-  id             String @id @default(auto()) @map("_id") @db.ObjectId
-  orderNumber    String @unique
-  idempotencyKey String
-
+  id                  String               @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber         String               @unique
+  idempotencyKey      String
+  paymentExpiresAt    DateTime?
+  paymentVersion      Int                  @default(0)
   userId              String               @db.ObjectId
   user                User                 @relation(fields: [userId], references: [id])
   inventoryRestoredAt DateTime?
@@ -242,6 +255,7 @@ model Order {
   deliveryAddress     DeliveryAddress
   customerNote        String?
   trackingNumber      String?
+  courierName         String?
   items               OrderItem[]
   statusHistory       OrderStatusHistory[]
   verifiedPayments    Payment[]
@@ -250,6 +264,7 @@ model Order {
   updatedAt           DateTime             @updatedAt
 
   @@unique([userId, idempotencyKey])
+  @@index([status, paymentExpiresAt])
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([createdAt])
@@ -304,35 +319,52 @@ type DeliveryAddress {
 }
 
 model Payment {
-  id String @id @default(auto()) @map("_id") @db.ObjectId
-
-  orderId String @db.ObjectId
-  order   Order  @relation(fields: [orderId], references: [id])
-
-  method PaymentMethod
-  status PaymentStatus @default(PENDING)
-
-  amount   Int
-  currency String @default("PKR")
-
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  orderId         String           @db.ObjectId
+  order           Order            @relation(fields: [orderId], references: [id])
+  method          PaymentMethod
+  status          PaymentStatus    @default(PENDING)
+  amount          Int
+  currency        String           @default("PKR")
   transactionRef  String?
   proofUrl        String?
   rejectionReason String?
+  verifiedById    String?          @db.ObjectId
+  verifiedBy      User?            @relation(fields: [verifiedById], references: [id])
+  verifiedAt      DateTime?
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  attempts        PaymentAttempt[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  verifiedById String? @db.ObjectId
-  verifiedBy   User?   @relation(fields: [verifiedById], references: [id])
+  @@index([orderId])
+  @@index([method, status])
+  @@index([createdAt])
+}
 
-  verifiedAt DateTime?
-  paidAt     DateTime?
-  refundedAt DateTime?
+model PaymentAttempt {
+  id                      String               @id @default(auto()) @map("_id") @db.ObjectId
+  paymentId               String               @db.ObjectId
+  payment                 Payment              @relation(fields: [paymentId], references: [id])
+  attemptNumber           Int
+  idempotencyKey          String               @unique
+  stripeCheckoutSessionId String?
+  stripePaymentIntentId   String?
+  amount                  Int
+  currency                String               @default("PKR")
+  status                  PaymentAttemptStatus @default(CREATED)
+  failureReason           String?
+  expiresAt               DateTime?
+  completedAt             DateTime?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([orderId, status])
-  @@index([status, createdAt])
-  @@index([verifiedById])
-  @@index([transactionRef])
+  @@unique([paymentId, attemptNumber])
+  @@index([stripeCheckoutSessionId])
+  @@index([stripePaymentIntentId])
+  @@index([paymentId, status])
+  @@index([status, expiresAt])
 }
 
 model AuditLog {
@@ -356,4 +388,14 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([action, createdAt])
   @@index([createdAt])
+}
+
+model StripeWebhookEvent {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  stripeEventId String   @unique
+  eventType     String
+  processedAt   DateTime @default(now())
+
+  @@index([eventType])
+  @@index([processedAt])
 }

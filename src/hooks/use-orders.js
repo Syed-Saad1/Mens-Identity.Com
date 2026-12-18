@@ -60,7 +60,7 @@ export function useOrders(userId, params = {}) {
     refetchOnWindowFocus: true,
   });
 }
-export function useOrder(userId, id) {
+export function useOrder(userId, id, options = {}) {
   return useQuery({
     queryKey: queryKeys.orders.detail(userId, id),
 
@@ -71,6 +71,8 @@ export function useOrder(userId, id) {
     staleTime: 0,
 
     refetchOnWindowFocus: true,
+
+    refetchInterval: options.refetchInterval ?? false,
   });
 }
 export function useOrderTracking(userId, id) {

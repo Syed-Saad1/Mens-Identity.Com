@@ -81,4 +81,49 @@ export const orderRepository = {
       },
     });
   },
+  findExpiredStripeOrders(limit = 50, db = prisma) {
+    return db.order.findMany({
+      where: {
+        status: "PENDING",
+
+        paymentExpiresAt: {
+          lte: new Date(),
+        },
+
+        verifiedPayments: {
+          some: {
+            method: "STRIPE",
+            status: {
+              in: ["PENDING", "FAILED"],
+            },
+          },
+        },
+      },
+
+      orderBy: {
+        paymentExpiresAt: "asc",
+      },
+
+      take: limit,
+    });
+  },
+  async lockForPayment(orderId, db) {
+    if (!db) {
+      throw new Error("Transaction client is required");
+    }
+
+    return db.order.updateMany({
+      where: {
+        id: orderId,
+        paymentVersion: {
+          lt: 2147483647,
+        },
+      },
+      data: {
+        paymentVersion: {
+          increment: 1,
+        },
+      },
+    });
+  },
 };
