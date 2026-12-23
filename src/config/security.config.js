@@ -24,7 +24,7 @@ if (
 
 if (
   process.env.NODE_ENV === "production" &&
-  parsedOrigin.protocol !== "http:"
+  parsedOrigin.protocol !== "https:"
 ) {
   throw new Error({ message: "Production APP_ORIGIN must use HTTPS" });
 }
