@@ -48,7 +48,7 @@ export default function OrderCancellation({
       setReason("");
       setConfirmed(false);
     } catch {
-      // Error displayed below.
+      
     }
   };
 

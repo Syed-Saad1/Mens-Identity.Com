@@ -67,7 +67,7 @@ export default function OrderTable({ orders = [] }) {
 
             return (
               <tr key={order.id}>
-                {/* Order Number */}
+                {}
                 <td
                   className="px-md py-md font-mono
                     text-mono-sm text-on-surface
@@ -76,7 +76,7 @@ export default function OrderTable({ orders = [] }) {
                   #{order.orderNumber}
                 </td>
 
-                {/* Customer & City */}
+                {}
                 <td className="px-md py-md">
                   <p
                     className="font-label text-label-md
@@ -93,7 +93,7 @@ export default function OrderTable({ orders = [] }) {
                   </p>
                 </td>
 
-                {/* Payment Method */}
+                {}
                 <td
                   className="px-md py-md text-body-sm
                     text-on-surface whitespace-nowrap"
@@ -101,17 +101,17 @@ export default function OrderTable({ orders = [] }) {
                   {PAYMENT_METHODS[payment?.method] ?? "Unavailable"}
                 </td>
 
-                {/* Order Status */}
+                {}
                 <td className="px-md py-md">
                   <OrderStatusBadge status={order.status} />
                 </td>
 
-                {/* Payment Status */}
+                {}
                 <td className="px-md py-md">
                   <OrderPaymentBadge payment={payment} />
                 </td>
 
-                {/* Total Amount */}
+                {}
                 <td
                   className="px-md py-md font-label
                     text-label-md text-on-surface
@@ -120,7 +120,7 @@ export default function OrderTable({ orders = [] }) {
                   {formatPrice(order.totalAmount)}
                 </td>
 
-                {/* Action */}
+                {}
                 <td className="px-md py-md text-right">
                   <Link
                     href={`/admin/orders/${order.id}`}

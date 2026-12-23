@@ -1,4 +1,5 @@
 import "server-only";
+
 import { HTTP_STATUS } from "@/constants/http-status";
 
 export class ApiError extends Error {

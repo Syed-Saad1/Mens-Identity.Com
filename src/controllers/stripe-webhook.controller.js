@@ -21,7 +21,7 @@ export const stripeWebhookController = {
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
     if (!webhookSecret) {
-      console.error("Stripe webhook secret is missing");
+      
 
       return NextResponse.json(
         {
@@ -49,7 +49,7 @@ export const stripeWebhookController = {
     try {
       event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
     } catch (error) {
-      console.error("Stripe signature verification failed:", error.message);
+      
 
       return NextResponse.json(
         {
@@ -63,19 +63,11 @@ export const stripeWebhookController = {
     try {
       const result = await stripeWebhookService.processEvent(event);
 
-      console.log("Stripe webhook processed:", {
-        eventId: event.id,
-        eventType: event.type,
-        result,
-      });
+      
 
       return NextResponse.json({ received: true }, { status: 200 });
     } catch (error) {
-      console.error(
-        "Stripe webhook processing failed:",
-        event.id,
-        error.message,
-      );
+      
 
       return NextResponse.json(
         {

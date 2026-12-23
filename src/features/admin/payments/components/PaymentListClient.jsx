@@ -55,7 +55,7 @@ function PaymentListContent({ adminId }) {
 
   return (
     <div className="min-w-0">
-      {/* Page Header */}
+      {}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 lg:px-8">
         <div>
           <p className="text-xs font-semibold text-slate-500">
@@ -78,7 +78,7 @@ function PaymentListContent({ adminId }) {
         </button>
       </header>
 
-      {/* Main Content */}
+      {}
       <main className="flex flex-col gap-6 p-4 lg:p-8">
         <PaymentFilters
           method={method}

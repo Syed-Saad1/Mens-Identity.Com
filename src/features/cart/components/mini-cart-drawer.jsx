@@ -107,7 +107,7 @@ export default function MiniCartDrawer({
       className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-105 overflow-hidden border border-outline-variant bg-surface p-0 text-on-surface shadow-lg backdrop:bg-black/40"
     >
       <div className="flex h-full flex-col">
-        {/* Drawer Header */}
+        {}
         <header className="flex items-center justify-between gap-md border-b border-outline-variant p-lg">
           <div className="flex items-center gap-sm">
             <ShoppingBag size={22} />
@@ -127,7 +127,7 @@ export default function MiniCartDrawer({
           </button>
         </header>
 
-        {/* Cart Items */}
+        {}
         <div className="flex-1 overflow-y-auto p-lg">
           {cart.isLoading ? (
             <p>Loading cart...</p>
@@ -195,7 +195,7 @@ export default function MiniCartDrawer({
           )}
         </div>
 
-        {/* Drawer Footer */}
+        {}
         <footer className="flex flex-col gap-sm border-t border-outline-variant bg-background p-lg">
           <div className="flex justify-between text-body-md">
             <span className="text-on-surface-variant">Subtotal</span>

@@ -1,8 +1,8 @@
-import { apiClient } from "@/lib/api-client";
+import { api } from "@/lib/api-client";
 
 export const paymentApi = {
   async createCheckoutSession(orderId) {
-    const response = await apiClient.post(
+    const response = await api?.post(
       "/payments/stripe/checkout",
       { orderId },
       { timeout: 60000 },

@@ -1,16 +1,39 @@
 import "server-only";
+
 import { stripe } from "@/lib/stripe";
+
 import { paymentRepository } from "@/repositories/payment.repository";
 import { paymentAttemptRepository } from "@/repositories/payment-attempt.repository";
 import { stripeWebhookRepository } from "@/repositories/stripe-webhook.repository";
 import { orderRepository } from "@/repositories/order.repository";
-
+import { ApiError } from "@/utils/api/api-error";
 import { toStripeAmount } from "@/utils/stripe.utils";
 import { runTransaction } from "@/utils/database/run-transaction";
 
+function paymentError(code, message, status = 409) {
+  return new ApiError({
+    code,
+    message,
+    status,
+  });
+}
+
+function getPaymentIntentId(session) {
+  return typeof session.payment_intent === "string"
+    ? session.payment_intent
+    : (session.payment_intent?.id ?? null);
+}
+
 function validateStripeSession(session, attempt) {
   const payment = attempt.payment;
-  const order = payment.order;
+  const order = payment?.order;
+
+  if (!payment || !order) {
+    throw paymentError(
+      "PAYMENT_RELATION_MISSING",
+      "Associated payment or order not found",
+    );
+  }
 
   if (
     session.mode !== "payment" ||
@@ -36,27 +59,21 @@ function validateStripeSession(session, attempt) {
     attempt.stripeCheckoutSessionId &&
     attempt.stripeCheckoutSessionId !== session.id
   ) {
-    throw new Error("Stripe Checkout Session mismatch");
+    throw paymentError(
+      "STRIPE_CHECKOUT_SESSION_CONFLICT",
+      "Stripe Checkout Session mismatch",
+    );
   }
 }
 
 async function verifyStripePaymentIntent(session) {
-  const paymentIntentId =
-    typeof session.payment_intent === "string"
-      ? session.payment_intent
-      : session.payment_intent?.id;
-  if (
-    currentAttempt.stripePaymentIntentId &&
-    paymentIntentId &&
-    currentAttempt.stripePaymentIntentId !== paymentIntentId
-  ) {
-    throw paymentError(
-      "STRIPE_PAYMENT_INTENT_CONFLICT",
-      "Unexpected Stripe payment intent",
-    );
-  }
+  const paymentIntentId = getPaymentIntentId(session);
+
   if (!paymentIntentId) {
-    throw new Error("Stripe Payment Intent is missing");
+    throw paymentError(
+      "STRIPE_PAYMENT_INTENT_MISSING",
+      "Stripe Payment Intent is missing",
+    );
   }
 
   const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
@@ -72,51 +89,68 @@ async function verifyStripePaymentIntent(session) {
     paymentIntent.metadata?.paymentId !== session.metadata?.paymentId ||
     paymentIntent.metadata?.attemptId !== session.metadata?.attemptId
   ) {
-    throw new Error("Stripe Payment Intent verification failed");
+    throw paymentError(
+      "STRIPE_PAYMENT_INTENT_VERIFICATION_FAILED",
+      "Stripe Payment Intent verification failed",
+    );
   }
+
+  
 
   return paymentIntent;
 }
 
-async function handleSuccessfulPayment(session, attempt, tx) {
+async function handleSuccessfulPayment(
+  session,
+  attempt,
+  verifiedPaymentIntent,
+  eventCreatedAt,
+  tx,
+) {
   const payment = attempt.payment;
   const order = payment.order;
 
-  if (session.status !== "complete" || session.payment_status !== "paid") {
-    return;
-  }
+  
 
-  const paymentIntentId =
-    typeof session.payment_intent === "string"
-      ? session.payment_intent
-      : session.payment_intent?.id;
-  if (
-    currentAttempt.stripePaymentIntentId &&
-    paymentIntentId &&
-    currentAttempt.stripePaymentIntentId !== paymentIntentId
-  ) {
+  if (session.status !== "complete" || session.payment_status !== "paid") {
     throw paymentError(
-      "STRIPE_PAYMENT_INTENT_CONFLICT",
-      "Unexpected Stripe payment intent",
+      "STRIPE_PAYMENT_NOT_COMPLETED",
+      "Stripe payment is not completed",
     );
   }
-  if (!paymentIntentId) {
-    throw new Error("Stripe Payment Intent is missing");
+
+  const paymentIntentId = getPaymentIntentId(session);
+
+  if (!paymentIntentId || verifiedPaymentIntent?.id !== paymentIntentId) {
+    throw paymentError(
+      "STRIPE_PAYMENT_INTENT_MISMATCH",
+      "Verified Payment Intent does not match the session",
+    );
   }
 
   if (
     attempt.stripePaymentIntentId &&
     attempt.stripePaymentIntentId !== paymentIntentId
   ) {
-    throw new Error("Stripe Payment Intent mismatch");
+    throw paymentError(
+      "STRIPE_PAYMENT_INTENT_CONFLICT",
+      "Unexpected Stripe payment intent",
+    );
   }
 
   if (payment.status === "PAID") {
-    if (attempt.status === "SUCCEEDED") {
-      return;
+    if (
+      attempt.status === "SUCCEEDED" &&
+      attempt.stripePaymentIntentId === paymentIntentId &&
+      payment.transactionRef === paymentIntentId
+    ) {
+      return { alreadyProcessed: true };
     }
 
-    throw new Error("Possible duplicate payment. Reconciliation required.");
+    throw paymentError(
+      "DUPLICATE_PAYMENT_DETECTED",
+      "Possible duplicate payment. Reconciliation required.",
+    );
   }
 
   if (
@@ -125,12 +159,16 @@ async function handleSuccessfulPayment(session, attempt, tx) {
     !["PENDING", "FAILED"].includes(payment.status) ||
     !["CREATED", "OPEN", "PROCESSING"].includes(attempt.status)
   ) {
-    throw new Error("Unexpected successful payment. Reconciliation required.");
+    throw paymentError(
+      "PAYMENT_RECONCILIATION_REQUIRED",
+      "Unexpected successful payment. Reconciliation required.",
+    );
   }
 
-  const paidAt = new Date();
+  const paidAt = eventCreatedAt;
+  const verifiedAt = new Date();
 
-  await paymentAttemptRepository.update(
+  const updatedAttempt = await paymentAttemptRepository.update(
     attempt.id,
     {
       stripeCheckoutSessionId: session.id,
@@ -142,17 +180,21 @@ async function handleSuccessfulPayment(session, attempt, tx) {
     tx,
   );
 
-  await paymentRepository.update(
+  
+
+  const updatedPayment = await paymentRepository.update(
     payment.id,
     {
       status: "PAID",
       transactionRef: paymentIntentId,
       paidAt,
-      verifiedAt: paidAt,
+      verifiedAt,
       rejectionReason: null,
     },
     tx,
   );
+
+  
 
   await tx.auditLog.create({
     data: {
@@ -169,6 +211,10 @@ async function handleSuccessfulPayment(session, attempt, tx) {
       },
     },
   });
+
+  
+
+  return { paymentUpdated: true };
 }
 
 async function handleExpiredSession(session, attempt, tx) {
@@ -197,6 +243,7 @@ async function handleExpiredSession(session, attempt, tx) {
 
 export const stripeWebhookService = {
   async processEvent(event) {
+    
     const supportedEvents = [
       "checkout.session.completed",
       "checkout.session.expired",
@@ -207,26 +254,66 @@ export const stripeWebhookService = {
     }
 
     const session = event.data.object;
-
     const attemptId = session.metadata?.attemptId;
-
+    
     if (!attemptId) {
       return { ignored: true };
     }
 
     if (!/^[a-fA-F0-9]{24}$/.test(attemptId)) {
-      throw new Error("Invalid payment attempt metadata");
+      throw paymentError(
+        "INVALID_PAYMENT_ATTEMPT_METADATA",
+        "Invalid payment attempt metadata",
+        400,
+      );
     }
+
+    if (event.livemode !== session.livemode) {
+      throw paymentError(
+        "STRIPE_MODE_MISMATCH",
+        "Stripe event and session mode do not match",
+      );
+    }
+
+    const processedEvent = await stripeWebhookRepository.findByEventId(
+      event.id,
+    );
+
+    if (processedEvent) {
+      return { duplicate: true };
+    }
+
+    let verifiedPaymentIntent = null;
+    let eventCreatedAt = null;
 
     if (event.type === "checkout.session.completed") {
       if (session.status !== "complete" || session.payment_status !== "paid") {
-        throw new Error("Stripe payment is not completed");
+        throw paymentError(
+          "STRIPE_PAYMENT_NOT_COMPLETED",
+          "Stripe payment is not completed",
+        );
       }
 
-      await verifyStripePaymentIntent(session);
+      if (!Number.isSafeInteger(event.created) || event.created <= 0) {
+        throw paymentError(
+          "INVALID_STRIPE_EVENT_TIMESTAMP",
+          "Invalid Stripe event timestamp",
+        );
+      }
+
+      eventCreatedAt = new Date(event.created * 1000);
+
+      if (!Number.isFinite(eventCreatedAt.getTime())) {
+        throw paymentError(
+          "INVALID_STRIPE_EVENT_TIMESTAMP",
+          "Invalid Stripe event timestamp",
+        );
+      }
+
+      verifiedPaymentIntent = await verifyStripePaymentIntent(session);
     }
 
-    return runTransaction(async (tx) => {
+    const result = await runTransaction(async (tx) => {
       const existingEvent = await stripeWebhookRepository.findByEventId(
         event.id,
         tx,
@@ -241,8 +328,12 @@ export const stripeWebhookService = {
         tx,
       );
 
-      if (!existingAttempt) {
-        throw new Error("Payment attempt not found");
+      if (!existingAttempt?.payment?.order) {
+        throw paymentError(
+          "PAYMENT_ATTEMPT_NOT_FOUND",
+          "Payment attempt or associated order not found",
+          404,
+        );
       }
 
       const orderId = existingAttempt.payment.order.id;
@@ -250,19 +341,32 @@ export const stripeWebhookService = {
       const lock = await orderRepository.lockForPayment(orderId, tx);
 
       if (lock.count !== 1) {
-        throw new Error("Unable to lock payment order");
+        throw paymentError(
+          "PAYMENT_ORDER_LOCK_FAILED",
+          "Unable to lock payment order",
+        );
       }
 
       const attempt = await paymentAttemptRepository.findById(attemptId, tx);
 
-      if (!attempt) {
-        throw new Error("Payment attempt not found");
+      if (!attempt?.payment?.order) {
+        throw paymentError(
+          "PAYMENT_ATTEMPT_NOT_FOUND",
+          "Payment attempt not found",
+          404,
+        );
       }
 
       validateStripeSession(session, attempt);
 
       if (event.type === "checkout.session.completed") {
-        await handleSuccessfulPayment(session, attempt, tx);
+        await handleSuccessfulPayment(
+          session,
+          attempt,
+          verifiedPaymentIntent,
+          eventCreatedAt,
+          tx,
+        );
       }
 
       if (event.type === "checkout.session.expired") {
@@ -279,20 +383,36 @@ export const stripeWebhookService = {
 
       return { processed: true };
     });
+
+    
+
+    return result;
   },
+
   async recoverPayment(eventId) {
-    if (!/^evt_[a-zA-Z0-9]+$/.test(eventId)) {
-      throw new Error("Invalid Stripe event ID");
+    if (typeof eventId !== "string" || !/^evt_[a-zA-Z0-9]+$/.test(eventId)) {
+      throw paymentError(
+        "INVALID_STRIPE_EVENT_ID",
+        "Invalid Stripe event ID",
+        400,
+      );
     }
 
     const event = await stripe.events.retrieve(eventId);
 
     if (event.type !== "checkout.session.completed") {
-      throw new Error("Unsupported recovery event");
+      throw paymentError(
+        "UNSUPPORTED_RECOVERY_EVENT",
+        "Unsupported recovery event",
+      );
     }
 
     if (event.livemode !== false) {
-      throw new Error("Only sandbox payment recovery is allowed");
+      throw paymentError(
+        "LIVE_PAYMENT_RECOVERY_NOT_ALLOWED",
+        "Only sandbox payment recovery is allowed",
+        403,
+      );
     }
 
     const originalSession = event.data.object;
@@ -300,6 +420,7 @@ export const stripeWebhookService = {
     const session = await stripe.checkout.sessions.retrieve(originalSession.id);
 
     if (
+      session.id !== originalSession.id ||
       session.livemode !== false ||
       session.status !== "complete" ||
       session.payment_status !== "paid" ||
@@ -308,7 +429,10 @@ export const stripeWebhookService = {
       session.metadata.paymentId !== originalSession.metadata?.paymentId ||
       session.metadata.orderId !== originalSession.metadata?.orderId
     ) {
-      throw new Error("Stripe session recovery verification failed");
+      throw paymentError(
+        "STRIPE_SESSION_RECOVERY_FAILED",
+        "Stripe session recovery verification failed",
+      );
     }
 
     return stripeWebhookService.processEvent({

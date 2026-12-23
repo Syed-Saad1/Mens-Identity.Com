@@ -6,6 +6,7 @@ export default function OrderPagination({
   pagination,
   onPageChange,
   isFetching = false,
+  itemLabel = "orders",
 }) {
   if (!pagination) return null;
 
@@ -30,7 +31,7 @@ export default function OrderPagination({
         border-t border-outline-variant"
     >
       <p className="text-body-sm text-on-surface-variant">
-        Showing {start}–{end} of {total} orders
+        Showing {start}–{end} of {total} {itemLabel}
       </p>
 
       <div className="flex items-center gap-sm">

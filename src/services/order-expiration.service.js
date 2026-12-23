@@ -141,7 +141,7 @@ export const orderExpirationService = {
         };
       }
 
-      // Ensure the order has exactly one logical payment.
+      
       const paymentCount = await tx.payment.count({
         where: { orderId },
       });
@@ -300,7 +300,7 @@ export const orderExpirationService = {
       } catch (error) {
         summary.failed++;
 
-        console.error("Order expiration failed:", order.id, error.message);
+        
 
         summary.results.push({
           orderId: order.id,

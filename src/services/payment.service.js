@@ -341,7 +341,27 @@ async function saveStripeSession(payment, attempt, session) {
 export const paymentService = {
   async createCheckoutSession(userId, data) {
     const retry = await paymentRetryService.prepareRetry(userId, data.orderId);
+    const account = await stripe.accounts.retrieve();
 
+    
+    
+    
+    if (retry.action === "ALREADY_PAID") {
+      return {
+        orderId: data.orderId,
+        paymentId: retry.paymentId,
+        status: "PAID",
+        alreadyPaid: true,
+        checkoutUrl: null,
+      };
+    }
+    function paymentError(code, message, status = 409) {
+      return new ApiError({
+        code,
+        message,
+        status,
+      });
+    }
     if (retry.action === "DEADLINE_TOO_CLOSE") {
       throw paymentError(
         "INSUFFICIENT_PAYMENT_TIME",
@@ -380,5 +400,12 @@ export const paymentService = {
       checkoutUrl: session.url,
       expiresAt: new Date(session.expires_at * 1000),
     };
+  },
+  async checkStripeAccount() {
+    const account = await stripe.accounts.retrieve();
+
+    
+
+    return account.id;
   },
 };

@@ -66,7 +66,7 @@ export default function OrderFulfillment({ order, adminId, disabled = false }) {
       setNote("");
       setMessage("Order status updated successfully.");
     } catch {
-      // Error displayed using mutation.error.
+      
     }
   };
 

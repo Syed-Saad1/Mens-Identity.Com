@@ -1,9 +1,19 @@
 import "server-only";
 
 import { stripe } from "@/lib/stripe";
-
 import { toStripeAmount } from "@/utils/stripe.utils";
 import { paymentAttemptRepository } from "@/repositories/payment-attempt.repository";
+
+
+function paymentError(code, message, statusCode = 409) {
+  const error = new Error(message);
+
+  error.code = code;
+  error.statusCode = statusCode;
+
+  return error;
+}
+
 
 function validateSession(session, attempt) {
   const payment = attempt.payment;
@@ -31,12 +41,50 @@ function validateSession(session, attempt) {
   }
 }
 
+
+function validatePaymentIntent(
+  paymentIntent,
+  paymentIntentId,
+  session,
+  attempt,
+) {
+  if (!paymentIntent) {
+    return;
+  }
+
+  if (
+    paymentIntent.id !== paymentIntentId ||
+    paymentIntent.amount !== session.amount_total ||
+    paymentIntent.currency !== session.currency ||
+    paymentIntent.livemode !== session.livemode ||
+    paymentIntent.metadata?.attemptId !== attempt.id ||
+    paymentIntent.metadata?.paymentId !== attempt.payment.id ||
+    paymentIntent.metadata?.orderId !== attempt.payment.order.id
+  ) {
+    throw paymentError(
+      "STRIPE_PAYMENT_INTENT_MISMATCH",
+      "Payment Intent reconciliation mismatch",
+    );
+  }
+}
+
 export const paymentReconciliationService = {
   async inspectAttempt(attemptId) {
     const attempt = await paymentAttemptRepository.findById(attemptId);
 
     if (!attempt) {
-      throw new Error("Payment attempt not found");
+      throw paymentError(
+        "PAYMENT_ATTEMPT_NOT_FOUND",
+        "Payment attempt not found",
+        404,
+      );
+    }
+
+    if (!attempt.payment || !attempt.payment.order) {
+      throw paymentError(
+        "PAYMENT_RELATION_MISSING",
+        "Associated payment or order could not be found",
+      );
     }
 
     if (!attempt.stripeCheckoutSessionId) {
@@ -57,47 +105,30 @@ export const paymentReconciliationService = {
     const paymentIntentId =
       typeof session.payment_intent === "string"
         ? session.payment_intent
-        : session.payment_intent?.id;
+        : (session.payment_intent?.id ?? null);
+
     if (
-      currentAttempt.stripePaymentIntentId &&
-      paymentIntentId &&
-      currentAttempt.stripePaymentIntentId !== paymentIntentId
+      attempt.stripePaymentIntentId &&
+      attempt.stripePaymentIntentId !== paymentIntentId
     ) {
       throw paymentError(
         "STRIPE_PAYMENT_INTENT_CONFLICT",
         "Unexpected Stripe payment intent",
       );
     }
+
     const paymentIntent = paymentIntentId
       ? await stripe.paymentIntents.retrieve(paymentIntentId)
       : null;
 
-    if (
-      attempt.stripePaymentIntentId &&
-      attempt.stripePaymentIntentId !== paymentIntentId
-    ) {
-      throw new Error("Payment Intent mismatch");
-    }
-
-    if (
-      paymentIntent &&
-      (paymentIntent.id !== paymentIntentId ||
-        paymentIntent.amount !== session.amount_total ||
-        paymentIntent.currency !== session.currency ||
-        paymentIntent.livemode !== session.livemode ||
-        paymentIntent.metadata?.attemptId !== attempt.id ||
-        paymentIntent.metadata?.paymentId !== attempt.payment.id ||
-        paymentIntent.metadata?.orderId !== attempt.payment.order.id)
-    ) {
-      throw new Error("Payment Intent reconciliation mismatch");
-    }
+    validatePaymentIntent(paymentIntent, paymentIntentId, session, attempt);
 
     const result = {
       attemptId,
       paymentId: attempt.payment.id,
       orderId: attempt.payment.order.id,
       sessionId: session.id,
-      paymentIntentId: paymentIntentId ?? null,
+      paymentIntentId,
       stripeSessionStatus: session.status,
       stripePaymentStatus: session.payment_status,
       stripePaymentIntentStatus: paymentIntent?.status ?? null,
@@ -145,7 +176,6 @@ export const paymentReconciliationService = {
         state: "OPEN",
       };
     }
-
     return {
       ...result,
       state: "RECONCILIATION_REQUIRED",

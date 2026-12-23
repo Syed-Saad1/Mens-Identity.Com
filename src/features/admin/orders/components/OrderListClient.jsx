@@ -19,7 +19,7 @@ function OrderListContent({ adminId }) {
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
 
-  // Debounce search requests
+  
   useEffect(() => {
     const timeout = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -57,7 +57,7 @@ function OrderListContent({ adminId }) {
 
   const totalPages = pagination?.totalPages;
 
-  // Handle pages that become unavailable after data changes
+  
   useEffect(() => {
     if (typeof totalPages === "number" && page > Math.max(1, totalPages)) {
       setPage(Math.max(1, totalPages));
@@ -76,7 +76,7 @@ function OrderListContent({ adminId }) {
 
   return (
     <div className="flex flex-col min-w-0">
-      {/* Stitch Header */}
+      {}
       <header
         className="bg-surface border-b border-outline-variant
           px-md lg:px-xl py-md flex flex-wrap
@@ -103,7 +103,7 @@ function OrderListContent({ adminId }) {
         className="flex-1 p-md lg:p-xl
           flex flex-col gap-lg"
       >
-        {/* Search and Filters */}
+        {}
         <OrderFilters
           search={search}
           status={status}
@@ -113,7 +113,7 @@ function OrderListContent({ adminId }) {
           onPaymentStatusChange={handlePaymentStatusChange}
         />
 
-        {/* Orders Section */}
+        {}
         <section
           aria-busy={isFetching}
           className="bg-surface border

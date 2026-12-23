@@ -128,22 +128,22 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
       try {
         const savedAttempt = getCheckoutAttempt(userId);
 
-        if (savedAttempt) {
-          if (active) {
-            setPendingAttempt(savedAttempt);
-            setCreatedOrder(null);
-            if (savedAttempt.orderId) {
-              setCreatedOrder({
-                id: savedAttempt.orderId,
-                paymentMethod: savedAttempt.paymentMethod,
-              });
-            }
-          }
+        if (!active) return;
+
+        if (savedAttempt?.orderId) {
+          clearCheckoutAttempt(userId);
+
+          setPendingAttempt(null);
+          setCreatedOrder(null);
+        } else if (savedAttempt) {
+          setPendingAttempt(savedAttempt);
+          setCreatedOrder(null);
 
           return;
         }
 
         setPendingAttempt(null);
+        setCreatedOrder(null);
 
         const result = await generatePreview({
           addressId,
@@ -184,20 +184,23 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
       }),
     ]);
   }
+
   async function redirectToStripe(orderId) {
     const session = await createCheckoutSession(orderId);
-
     if (session?.orderId !== orderId || !session?.checkoutUrl) {
       throw new Error("Invalid Stripe Checkout Session.");
     }
-
     const checkoutUrl = new URL(session.checkoutUrl);
-
     if (
       checkoutUrl.protocol !== "https:" ||
       checkoutUrl.hostname !== "checkout.stripe.com"
     ) {
       throw new Error("Invalid Stripe checkout URL.");
+    }
+    const savedAttempt = getCheckoutAttempt(userId);
+
+    if (savedAttempt?.orderId === orderId) {
+      clearCheckoutAttempt(userId);
     }
 
     window.location.assign(checkoutUrl.href);
@@ -221,7 +224,17 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
 
     try {
       payload = getCheckoutAttempt(userId) ?? pendingAttempt;
-
+      if (
+        payload &&
+        !payload.orderId &&
+        (payload.addressId !== addressId ||
+          payload.paymentMethod !== paymentMethod)
+      ) {
+        throw new Error(
+          "A previous order submission is unresolved. " +
+            "Please return to its original checkout before continuing.",
+        );
+      }
       if (!payload) {
         if (!preview) {
           throw new Error("Checkout details are unavailable.");
@@ -290,13 +303,19 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
 
       throw new Error("Unsupported payment method.");
     } catch (error) {
-      console.error("Checkout submission error:", error);
+      setError(
+        error.response?.data?.error?.message ||
+          error.response?.data?.message ||
+          error.message ||
+          "Unable to complete checkout. Please retry safely.",
+      );
+      
 
       if (payload) {
         try {
           await refreshCustomerData();
         } catch (refreshError) {
-          console.error("Cache refresh error:", refreshError);
+          
         }
       }
 

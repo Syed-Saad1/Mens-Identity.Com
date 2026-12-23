@@ -69,7 +69,7 @@ function PaymentDetailContent({ adminId, paymentId }) {
 
   return (
     <div className="min-w-0">
-      {/* Header */}
+      {}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 lg:px-8">
         <div>
           <p className="text-xs font-semibold text-slate-500">
@@ -104,7 +104,7 @@ function PaymentDetailContent({ adminId, paymentId }) {
         </div>
       </header>
 
-      {/* Main Content */}
+      {}
       <main className="space-y-6 p-4 lg:p-8">
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
           <PaymentInformation payment={payment} />

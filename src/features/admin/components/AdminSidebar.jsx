@@ -21,20 +21,15 @@ const ADMIN_NAVIGATION = [
     label: "Dashboard",
     href: "/admin",
     icon: LayoutDashboard,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Sales Analytics",
     href: "/admin/analytics",
     icon: ChartNoAxesColumn,
-    enabled: false,
+    enabled: true,
   },
-  {
-    label: "Orders",
-    href: "/admin/orders",
-    icon: ShoppingCart,
-    enabled: false,
-  },
+
   {
     label: "Payments",
     href: "/admin/payments",
@@ -75,7 +70,7 @@ const ADMIN_NAVIGATION = [
     label: "Customers",
     href: "/admin/customers",
     icon: Users,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Audit Logs",
@@ -90,7 +85,7 @@ export default function AdminSidebar() {
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-outline-variant bg-surface lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
-      {/* Brand */}
+      {}
       <div className="flex items-center gap-2 border-b border-outline-variant px-6 py-4">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-white">
           <Package className="size-5" />
@@ -105,7 +100,7 @@ export default function AdminSidebar() {
         </div>
       </div>
 
-      {/* Navigation */}
+      {}
       <nav
         aria-label="Admin navigation"
         className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto"

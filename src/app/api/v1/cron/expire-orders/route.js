@@ -43,7 +43,7 @@ export async function GET(request) {
       data: result,
     });
   } catch (error) {
-    console.error("Order expiration job failed:", error.message);
+    
 
     return NextResponse.json(
       {

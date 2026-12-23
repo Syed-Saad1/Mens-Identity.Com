@@ -5,7 +5,7 @@ import { paymentAttemptRepository } from "@/repositories/payment-attempt.reposit
 import { orderRepository } from "@/repositories/order.repository";
 
 import { paymentReconciliationService } from "@/services/payment-reconciliation.service";
-
+import { paymentSynchronizationService } from "@/services/payment-synchronization.service";
 import { hasEnoughPaymentTime } from "@/utils/payment-retry.utils";
 import { runTransaction } from "@/utils/database/run-transaction";
 import { ApiError } from "@/utils/api/api-error";
@@ -48,8 +48,20 @@ function validateRetryEligibility(payment) {
 
 export const paymentRetryService = {
   async prepareRetry(userId, orderId) {
+    const synchronization =
+      await paymentSynchronizationService.synchronizePayment(userId, orderId);
+
+    if (synchronization.status === "PAID") {
+      return {
+        action: "ALREADY_PAID",
+        orderId,
+        paymentId: synchronization.paymentId,
+      };
+    }
+
     const payment = await paymentRepository.findByOrderId(orderId, userId);
 
+    validateRetryEligibility(payment);
     validateRetryEligibility(payment);
 
     const attempts = await paymentAttemptRepository.findByPaymentId(payment.id);
@@ -68,7 +80,7 @@ export const paymentRetryService = {
       );
 
       if (result.state === "PAID") {
-        throw retryError(
+        throw retryaError(
           "PAYMENT_ALREADY_COMPLETED",
           "Payment has succeeded. Synchronization is required.",
         );

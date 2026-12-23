@@ -50,6 +50,9 @@ const useAdminOrderMutation = (
     retry: false,
 
     onSuccess: async (_, { orderId }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.adminCustomers.all,
+      });
       const invalidations = [
         queryClient.invalidateQueries({
           queryKey: queryKeys.adminOrders.lists(adminId),
@@ -57,6 +60,9 @@ const useAdminOrderMutation = (
 
         queryClient.invalidateQueries({
           queryKey: queryKeys.adminOrders.detail(adminId, orderId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.adminAnalytics.all,
         }),
       ];
 

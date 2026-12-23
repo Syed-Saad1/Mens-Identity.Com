@@ -1,4 +1,8 @@
-import { PRODUCT_PAGE_SIZE } from "@/constants/storefront.constants";
+import {
+  PRODUCT_PAGE_SIZE,
+  DEFAULT_PRODUCT_FILTERS,
+  PRODUCT_SORT_OPTIONS,
+} from "@/constants/storefront.constants";
 
 export function buildProductQueryParams(filters) {
   return {
@@ -99,4 +103,39 @@ export function getActiveProductFilters(filters, categories = []) {
   }
 
   return activeFilters;
+}
+
+export function getInitialProductFilters(searchParams = {}) {
+  function getString(value) {
+    return typeof value === "string" ? value : "";
+  }
+
+  const categoryValues = [searchParams.category, searchParams.categories]
+    .flat()
+    .filter((value) => typeof value === "string")
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  const categories = [...new Set(categoryValues)].sort();
+
+  const requestedSort = getString(searchParams.sort);
+
+  const validSort = PRODUCT_SORT_OPTIONS.some(
+    (option) => option.value === requestedSort,
+  );
+
+  return {
+    ...DEFAULT_PRODUCT_FILTERS,
+
+    search: getString(searchParams.search).trim(),
+
+    categories,
+
+    discounted: searchParams.discounted === "true",
+
+    sort: validSort ? requestedSort : DEFAULT_PRODUCT_FILTERS.sort,
+
+    page: 1,
+  };
 }

@@ -30,6 +30,7 @@ import CustomerOrderGuard, { OrderPageMessage } from "./CustomerOrderGuard";
 
 import AccountOrderLayout from "./AccountOrderLayout";
 import OrderStatusBadge from "./OrderStatusBadge";
+import Image from "next/image";
 const cardClass = "bg-white border border-slate-200 rounded-xl p-4 lg:p-6";
 
 export default function OrderDetailsClient({ orderId }) {
@@ -94,7 +95,7 @@ function OrderDetailsContent({ user, orderId }) {
       try {
         clearMatchingCheckoutAttempt(user.id, order.id);
       } catch (error) {
-        console.error("Checkout cleanup failed:", error);
+        
       }
     }
   }, [
@@ -140,7 +141,7 @@ function OrderDetailsContent({ user, orderId }) {
 
       isRedirecting = true;
     } catch (error) {
-      console.error("Stripe payment error:", error);
+      
 
       if (mounted.current) {
         setPaymentError(
@@ -348,10 +349,12 @@ function OrderDetailsContent({ user, orderId }) {
               {order.items.map((item) => (
                 <div key={item.id} className="flex items-center gap-4 py-4">
                   {item.image ? (
-                    <img
+                    <Image
+                      height={16}
+                      width={16}
                       src={item.image}
                       alt={item.productName}
-                      className="w-16 h-16 rounded-lg object-cover border border-slate-200 shrink-0"
+                      className="rounded-lg object-cover border border-slate-200 shrink-0"
                     />
                   ) : (
                     <div className="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">

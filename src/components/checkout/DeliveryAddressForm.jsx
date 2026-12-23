@@ -239,7 +239,7 @@ export default function DeliveryAddressForm({
         </p>
       )}
 
-      {/* Desktop Continue Button */}
+      {}
       <div className="hidden lg:flex justify-end border-t border-slate-200 pt-4">
         <button
           type="submit"

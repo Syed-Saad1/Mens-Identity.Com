@@ -24,9 +24,9 @@ if (
 
 if (
   process.env.NODE_ENV === "production" &&
-  parsedOrigin.protocol !== "https:"
+  parsedOrigin.protocol !== "http:"
 ) {
-  throw new Error("Production APP_ORIGIN must use HTTPS");
+  throw new Error({ message: "Production APP_ORIGIN must use HTTPS" });
 }
 
 export const securityConfig = Object.freeze({

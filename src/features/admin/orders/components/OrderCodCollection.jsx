@@ -52,7 +52,7 @@ export default function OrderCodCollection({
       setTransactionRef("");
       setNote("");
     } catch {
-      // Error displayed below.
+      
     }
   };
 

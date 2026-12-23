@@ -1,23 +1,27 @@
 "use client";
-
 import { useState, useEffect, useMemo } from "react";
-
 import {
   DEFAULT_PRODUCT_FILTERS,
   PRODUCT_SEARCH_DELAY,
 } from "@/constants/storefront.constants";
-
 import {
   buildProductQueryParams,
   validatePriceRange,
   getActiveProductFilters,
 } from "../utils/product-filter.utils";
 
-export function useProductFilters(categories = []) {
-  const [filters, setFilters] = useState(DEFAULT_PRODUCT_FILTERS);
+export function useProductFilters(
+  categories = [],
+  initialFilters = DEFAULT_PRODUCT_FILTERS,
+) {
+  const [filters, setFilters] = useState(() => ({
+    ...DEFAULT_PRODUCT_FILTERS,
+    ...initialFilters,
+  }));
 
-  const [searchInput, setSearchInput] = useState("");
-
+  const [searchInput, setSearchInput] = useState(
+    () => initialFilters.search ?? "",
+  );
   const [priceInput, setPriceInput] = useState({
     min: "",
     max: "",
@@ -201,7 +205,6 @@ export function useProductFilters(categories = []) {
     priceInput,
     priceError,
     updatePriceInput,
-    applyPriceFilter,
 
     toggleCategory,
     toggleInStock,
@@ -213,6 +216,7 @@ export function useProductFilters(categories = []) {
     activeFilters,
     activeFilterCount: activeFilters.length,
 
+    applyPriceFilter,
     removeFilter,
     resetFilters,
   };

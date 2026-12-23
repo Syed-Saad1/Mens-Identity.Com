@@ -35,7 +35,7 @@ export const checkoutController = {
         },
       );
     } catch (error) {
-      console.error("Checkout Preview Error:", error);
+      
 
       return handleError(error);
     }

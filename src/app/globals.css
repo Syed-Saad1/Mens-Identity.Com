@@ -164,9 +164,9 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --font-plus-jakarta-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-fira-code: "Fira Code Variable", monospace;
 }
-
-/* Stitch Padding Utilities */
 
 @utility p-* {
   padding: --value(--spacing-stitch-*);
@@ -195,8 +195,6 @@
 @utility pr-* {
   padding-right: --value(--spacing-stitch-*);
 }
-
-/* Stitch Margin Utilities */
 
 @utility m-* {
   margin: --value(--spacing-stitch-*);

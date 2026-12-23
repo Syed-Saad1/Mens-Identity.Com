@@ -97,7 +97,7 @@ export function VerifyEmailForm({ returnTo }) {
 
           sessionStorage.setItem(STORAGE_KEY, email);
 
-          // setStoredEmail(email);
+          
 
           setValue("email", email);
           setValue("code", "");
@@ -122,7 +122,7 @@ export function VerifyEmailForm({ returnTo }) {
   function handleChangeEmail() {
     sessionStorage.removeItem(STORAGE_KEY);
 
-    // setStoredEmail("");
+    
     setValue("email", "");
     setValue("code", "");
     clearErrors();

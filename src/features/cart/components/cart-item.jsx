@@ -80,12 +80,12 @@ export default function CartItem({ item, disabled, onUpdate, onRemove }) {
             </p>
           </div>
 
-          {/* Desktop Price */}
+          {}
           <div className="hidden shrink-0 flex-col text-right lg:flex">
             {priceContent}
           </div>
 
-          {/* Mobile Remove */}
+          {}
           <button
             type="button"
             aria-label={`Remove ${name}`}
@@ -97,7 +97,7 @@ export default function CartItem({ item, disabled, onUpdate, onRemove }) {
           </button>
         </div>
 
-        {/* Mobile Price and Quantity */}
+        {}
         <div className="flex flex-wrap items-center justify-between gap-xs pt-xs lg:hidden">
           <div className="flex flex-wrap items-baseline gap-xs">
             {priceContent}
@@ -106,7 +106,7 @@ export default function CartItem({ item, disabled, onUpdate, onRemove }) {
           {quantitySelector}
         </div>
 
-        {/* Desktop Quantity and Remove */}
+        {}
         <div className="mt-xs hidden flex-wrap items-center justify-between gap-md border-t border-outline-variant pt-sm lg:flex">
           {quantitySelector}
 

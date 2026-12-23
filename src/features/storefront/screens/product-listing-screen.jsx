@@ -23,13 +23,12 @@ import ProductPagination from "../components/product-pagination";
 
 import ProductSkeleton from "../components/product-skeleton";
 
-export default function ProductListingScreen() {
+export default function ProductListingScreen({ initialFilters }) {
   const categoriesQuery = usePublicCategories();
 
   const categories = categoriesQuery.data ?? [];
 
-  const filter = useProductFilters(categories);
-
+  const filter = useProductFilters(categories, initialFilters);
   const productsQuery = usePublicProducts(filter.queryParams);
 
   const products = productsQuery.data?.products ?? [];

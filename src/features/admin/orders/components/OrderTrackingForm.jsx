@@ -65,7 +65,7 @@ export default function OrderTrackingForm({
 
       setIsOpen(false);
     } catch {
-      // Error displayed below.
+      
     }
   };
 

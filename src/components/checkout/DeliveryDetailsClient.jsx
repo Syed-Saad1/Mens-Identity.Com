@@ -137,7 +137,7 @@ function DeliveryContent({ userId, initialAddressId }) {
         setFormVersion((previous) => previous + 1);
       }
     } catch {
-      // Error toast is handled by the mutation hook.
+      
     } finally {
       actionLock.current = false;
     }
@@ -151,7 +151,7 @@ function DeliveryContent({ userId, initialAddressId }) {
     try {
       await setDefaultAddress.mutateAsync(id);
     } catch {
-      // Error toast is handled by the mutation hook.
+      
     } finally {
       actionLock.current = false;
     }

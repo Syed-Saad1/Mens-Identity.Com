@@ -74,11 +74,10 @@ export default function OrderConfirmationCard({
   const isVerifying = !isCancelled && isStripe && payment?.status === "PENDING";
 
   const isFailed = payment?.status === "FAILED";
+  const isPaid = payment?.status === "PAID";
 
   const isSuccessful = !isCancelled && !isRefunded && (isPaid || isCOD);
   const isBankTransfer = payment?.method === "BANK_TRANSFER";
-
-  const isPaid = payment?.status === "PAID";
 
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 

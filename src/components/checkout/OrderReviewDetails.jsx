@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Package } from "lucide-react";
+import Image from "next/image";
 
 const cardClass =
   "bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-3";
@@ -111,10 +112,12 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
           >
             <div className="hidden lg:flex items-center gap-4 min-w-0">
               {item.image ? (
-                <img
+                <Image
+                  height={16}
+                  width={16}
                   src={item.image}
                   alt={item.productName}
-                  className="w-16 h-16 rounded-lg border border-slate-200 object-cover shrink-0"
+                  className="srounded-lg border border-slate-200 object-cover shrink-0"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">

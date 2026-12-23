@@ -145,7 +145,7 @@ function ConfirmationContent({ user, orderId }) {
     payment?.method === "STRIPE" &&
     payment?.status === "PENDING";
 
-  // Stop automatic polling after two minutes.
+  
   useEffect(() => {
     if (!isVerifying || pollingExpired) return;
 
@@ -156,7 +156,7 @@ function ConfirmationContent({ user, orderId }) {
     return () => clearTimeout(timeout);
   }, [isVerifying, pollingExpired]);
 
-  // Clear only the matching completed checkout attempt.
+  
   useEffect(() => {
     if (!order || isError || isFetching) return;
 
@@ -169,7 +169,7 @@ function ConfirmationContent({ user, orderId }) {
       try {
         clearMatchingCheckoutAttempt(user.id, order.id);
       } catch (error) {
-        console.error("Checkout cleanup failed:", error);
+        
       }
     }
   }, [

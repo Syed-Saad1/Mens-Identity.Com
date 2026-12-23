@@ -40,6 +40,6 @@ export function handleError(error) {
         });
     }
   }
-  console.error("[API ERROR]:", error);
-  return ApiResponse.error(console.log("[API ERROR]:", error));
+  
+  return ApiResponse.error(undefined);
 }

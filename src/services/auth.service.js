@@ -129,9 +129,9 @@ export async function loginCustomer(data, metadata = {}) {
 
     if (currentUser.status !== "ACTIVE") {
       throw new ApiError({
-        message: "Your account is not active.",
-        code: "ACCOUNT_INACTIVE",
-        status: 403,
+        statusCode: 403,
+        code: "ACCOUNT_NOT_ACTIVE",
+        message: "Your account is currently unavailable",
       });
     }
 

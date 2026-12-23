@@ -6,7 +6,6 @@ export const queryKeys = {
 
     detail: (userId, id) => ["addresses", userId, "detail", id],
   },
-
   checkout: {
     all: ["checkout"],
 
@@ -133,5 +132,44 @@ export const queryKeys = {
     list: (adminId, params) => ["admin-orders", adminId, "list", params],
 
     detail: (adminId, orderId) => ["admin-orders", adminId, "detail", orderId],
+  },
+  adminCustomers: {
+    all: ["admin-customers"],
+
+    lists: (adminId) => ["admin-customers", adminId, "list"],
+
+    list: (adminId, params) => ["admin-customers", adminId, "list", params],
+
+    detail: (adminId, customerId) => [
+      "admin-customers",
+      adminId,
+      "detail",
+      customerId,
+    ],
+
+    orders: (adminId, customerId, params) => [
+      "admin-customers",
+      adminId,
+      "orders",
+      customerId,
+      params,
+    ],
+  },
+  adminAnalytics: {
+    all: ["admin-analytics"],
+
+    dashboard: (adminId, params = {}) => [
+      "admin-analytics",
+      adminId,
+      "dashboard",
+      params,
+    ],
+
+    sales: (adminId, params = {}) => [
+      "admin-analytics",
+      adminId,
+      "sales",
+      params,
+    ],
   },
 };
