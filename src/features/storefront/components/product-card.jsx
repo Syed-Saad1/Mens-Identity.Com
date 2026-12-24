@@ -55,7 +55,7 @@ export default function ProductCard({
   }
 
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-md border border-outline-variant bg-surface transition-shadow hover:shadow-md">
+    <article className="group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-surface transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_30px_-20px_rgba(16,27,45,0.35)]">
       {                                    }
       <Link
         href={href}
@@ -68,7 +68,7 @@ export default function ProductCard({
             width={400}
             alt={product.name}
             loading="lazy"
-            className={`h-full w-full object-cover ${
+            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] ${
               isOutOfStock ? "opacity-75" : ""
             }`}
           />

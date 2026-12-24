@@ -40,7 +40,7 @@ export default function ProductListingHeader({
       {                            }
       <div className="flex flex-wrap items-end justify-between gap-md">
         <div>
-          <h1 className="font-headline text-headline-lg text-on-surface">
+          <h1 className="font-headline text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
             All Products
           </h1>
 
@@ -78,7 +78,7 @@ export default function ProductListingHeader({
             id="sort-select"
             value={filter.filters.sort}
             onChange={(event) => filter.changeSort(event.target.value)}
-            className="min-h-10 rounded border border-outline-variant bg-surface py-xs pl-md pr-xl font-label text-label-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-10 rounded-lg border border-outline-variant bg-surface py-xs pl-md pr-xl font-label text-label-md text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
             {PRODUCT_SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>

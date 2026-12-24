@@ -32,16 +32,16 @@ export default function HomeProductSection({
   return (
     <section
       id={id}
-      className="mx-auto w-full max-w-7xl scroll-mt-24 px-md py-xl lg:px-xl"
+      className="mx-auto w-full max-w-7xl scroll-mt-24 border-t border-slate-100 px-md py-8 sm:py-10 lg:px-xl lg:py-14"
     >
-      <div className="mb-lg flex items-end justify-between gap-md">
+      <div className="mb-lg flex items-end justify-between gap-md sm:mb-xl">
         <div>
-          <h2 className="font-headline text-headline-sm text-on-surface lg:text-headline-md">
+          <h2 className="font-headline text-xl font-bold tracking-tight text-on-surface lg:text-2xl">
             {title}
           </h2>
 
           {description && (
-            <p className="mt-xs hidden text-body-md text-on-surface-variant lg:block">
+            <p className="mt-xs text-xs text-on-surface-variant sm:text-sm">
               {description}
             </p>
           )}
@@ -49,7 +49,7 @@ export default function HomeProductSection({
 
         <Link
           href={viewAllHref}
-          className="inline-flex shrink-0 items-center gap-xs font-label text-label-md text-primary transition-colors hover:text-accent"
+          className="inline-flex min-h-10 shrink-0 items-center gap-xs rounded-lg px-2 font-label text-label-md text-primary transition-colors hover:bg-surface-container-low hover:text-accent"
         >
           View All
           <ChevronRight size={18} />
@@ -61,7 +61,7 @@ export default function HomeProductSection({
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse overflow-hidden rounded-md border border-outline-variant bg-surface"
+              className="animate-pulse overflow-hidden rounded-lg border border-outline-variant bg-surface"
             >
               <div className="aspect-square bg-surface-container" />
 

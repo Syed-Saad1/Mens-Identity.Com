@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Package, Search, UserRound, ShoppingBag, Menu, X } from "lucide-react";
+import { Package, Search, UserRound, ShoppingBag, Menu, X, Truck } from "lucide-react";
 
 import { STOREFRONT_NAVIGATION } from "@/constants/storefront.constants";
 
@@ -71,7 +71,11 @@ export default function StorefrontHeader({
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-white/95 backdrop-blur-md">
+      <div className="flex min-h-8 items-center justify-center gap-2 bg-primary px-3 text-center text-[11px] font-medium tracking-wide text-white sm:text-xs">
+        <Truck size={14} aria-hidden="true" />
+        <span>Flat Rs. 360 delivery nationwide · Cash on Delivery available</span>
+      </div>
       <div className="mx-auto max-w-7xl px-4 py-3 lg:px-8">
         <div className="flex items-center justify-between gap-3 lg:gap-6">
           <div className="flex shrink-0 items-center gap-2">

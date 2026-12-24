@@ -84,9 +84,9 @@ export default function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-outline-variant bg-surface lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
+    <aside className="flex w-full shrink-0 flex-col border-b border-outline-variant bg-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
       {}
-      <div className="flex items-center gap-2 border-b border-outline-variant px-6 py-4">
+      <div className="hidden items-center gap-3 border-b border-outline-variant px-6 py-5 lg:flex">
         <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-white">
           <Package className="size-5" />
         </div>
@@ -103,7 +103,7 @@ export default function AdminSidebar() {
       {}
       <nav
         aria-label="Admin navigation"
-        className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto"
+        className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:p-3"
       >
         {ADMIN_NAVIGATION.map((item) => {
           const Icon = item.icon;
@@ -113,7 +113,7 @@ export default function AdminSidebar() {
             (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
 
           const baseClass =
-            "flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors";
+            "flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors lg:px-4";
 
           if (!item.enabled) {
             return (
