@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "stripe:listen": "powershell -NoProfile -File scripts/stripe-listen.ps1"
   },
   "dependencies": {
     "@fontsource-variable/fira-code": "^5.3.1",
