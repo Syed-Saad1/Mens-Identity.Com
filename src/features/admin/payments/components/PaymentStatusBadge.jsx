@@ -27,7 +27,7 @@ const STATUS_CONFIG = {
 
 export default function PaymentStatusBadge({ status, method }) {
   const config = STATUS_CONFIG[status] ?? {
-    label: "Unknown",
+    label: status ? String(status).replaceAll("_", " ") : "Status unavailable",
     className: "bg-slate-100 text-slate-600",
   };
 

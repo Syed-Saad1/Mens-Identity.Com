@@ -29,7 +29,6 @@ const ADMIN_NAVIGATION = [
     icon: ChartNoAxesColumn,
     enabled: true,
   },
-
   {
     label: "Payments",
     href: "/admin/payments",
@@ -41,12 +40,6 @@ const ADMIN_NAVIGATION = [
     href: "/admin/products",
     icon: Package,
     enabled: true,
-  },
-  {
-    label: "Inventory",
-    href: "/admin/inventory",
-    icon: Warehouse,
-    enabled: false,
   },
   {
     label: "Orders",
@@ -61,22 +54,10 @@ const ADMIN_NAVIGATION = [
     enabled: true,
   },
   {
-    label: "Discounts",
-    href: "/admin/discounts",
-    icon: Tags,
-    enabled: false,
-  },
-  {
     label: "Customers",
     href: "/admin/customers",
     icon: Users,
     enabled: true,
-  },
-  {
-    label: "Audit Logs",
-    href: "/admin/audit-logs",
-    icon: History,
-    enabled: false,
   },
 ];
 
