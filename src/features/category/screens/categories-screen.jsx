@@ -12,6 +12,7 @@ import { CategoryTable } from "../components/category-table";
 import { CategoryPagination } from "../components/category-pagination";
 import { CategorySkeleton } from "../components/category-skeleton";
 import { CategoryDeleteDialog } from "../components/category-delete-dialog";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function CategoriesScreen() {
   const [search, setSearch] = useState("");
@@ -64,24 +65,14 @@ export default function CategoriesScreen() {
   }
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Categories</h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage and organize your product categories.
-          </p>
-        </div>
-
-        <Link
+    <section className="flex flex-col gap-6">
+      <PageHeading eyebrow="Admin / Catalog" title="Categories" description="Manage and organize your product categories." action={<Link
           href="/admin/categories/create"
-          className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-accent"
         >
           <Plus size={18} />
           Add Category
-        </Link>
-      </div>
+        </Link>} />
 
       <CategoryFilters
         search={search}

@@ -7,7 +7,7 @@ export default function ContactScreen() {
   const supportEmail = process.env.SUPPORT_EMAIL ?? "";
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-xl px-md py-xl lg:px-xl">
+    <main className="page-frame page-flow flex-1">
       <div>
         <h1 className="font-headline text-headline-lg text-on-surface">
           Contact & Support

@@ -18,6 +18,10 @@ function createLimiter(name, requests, window) {
 }
 
 export const rateLimiters = {
+  reviewWrite: createLimiter("review-write", 10, "15 m"),
+  newsletterSubscribe: createLimiter("newsletter-subscribe", 5, "1 h"),
+  newsletterAddress: createLimiter("newsletter-address", 3, "1 h"),
+  newsletterConfirm: createLimiter("newsletter-confirm", 10, "15 m"),
   register: createLimiter("register", 5, "15 m"),
 
   login: createLimiter("login", 5, "15 m"),

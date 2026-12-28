@@ -94,19 +94,9 @@ function OrderDetailsContent({ user, orderId }) {
     if (shouldClear) {
       try {
         clearMatchingCheckoutAttempt(user.id, order.id);
-      } catch (error) {
-        
-      }
+      } catch (error) {}
     }
-  }, [
-    user.id,
-    order?.id,
-    order?.status,
-    payment?.method,
-    payment?.status,
-    isError,
-    isFetching,
-  ]);
+  }, [user.id, order, payment?.method, payment?.status, isError, isFetching]);
 
   async function handlePayNow() {
     if (paymentLock.current || !canPayOrder(order) || isFetching) {
@@ -141,8 +131,6 @@ function OrderDetailsContent({ user, orderId }) {
 
       isRedirecting = true;
     } catch (error) {
-      
-
       if (mounted.current) {
         setPaymentError(
           error.response?.data?.message ||
@@ -191,7 +179,7 @@ function OrderDetailsContent({ user, orderId }) {
         : "Order Total";
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <AccountOrderLayout user={user}>
         <section className="flex flex-col gap-6">
           <Link

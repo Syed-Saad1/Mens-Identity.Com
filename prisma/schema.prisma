@@ -52,6 +52,12 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum ProductReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum PaymentMethod {
   COD
   BANK_TRANSFER
@@ -95,6 +101,7 @@ model User {
   otps               Otp[]
   verifiedPayments   Payment[]
   auditLogs          AuditLog[]
+  productReviews     ProductReview[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -161,6 +168,7 @@ model Product {
   categoryId      String           @db.ObjectId
   category        Category         @relation(fields: [categoryId], references: [id])
   variants        ProductVariant[]
+  reviews         ProductReview[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   deletedAt       DateTime?
@@ -168,6 +176,23 @@ model Product {
   @@index([categoryId, status])
   @@index([status, isFeatured])
   @@index([createdAt])
+}
+
+model ProductReview {
+  id        String              @id @default(auto()) @map("_id") @db.ObjectId
+  productId String              @db.ObjectId
+  product   Product             @relation(fields: [productId], references: [id], onDelete: NoAction)
+  userId    String              @db.ObjectId
+  user      User                @relation(fields: [userId], references: [id], onDelete: NoAction)
+  rating    Int
+  comment   String
+  status    ProductReviewStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@index([status, createdAt])
 }
 
 model ProductVariant {
@@ -396,4 +421,17 @@ model StripeWebhookEvent {
 
   @@index([eventType])
   @@index([processedAt])
+}
+
+model NewsletterSubscription {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  email          String    @unique
+  tokenHash      String?
+  tokenExpiresAt DateTime?
+  consentedAt    DateTime  @default(now())
+  confirmedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([tokenHash])
 }

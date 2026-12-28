@@ -33,11 +33,12 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-lg sm:grid-cols-2 lg:grid-cols-3">
+    <div className="catalog-grid items-stretch">
       {products.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
+          appearance={onAddToCart ? "default" : "listing"}
           onAddToCart={onAddToCart}
           isAdding={addingProductId === product.id}
         />

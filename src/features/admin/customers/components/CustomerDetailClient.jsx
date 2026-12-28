@@ -9,6 +9,7 @@ import { useAdminCustomer } from "@/hooks/use-admin-customers";
 import CustomerVerificationBadge from "./CustomerVerificationBadge";
 import CustomerProfile from "./CustomerProfile";
 import CustomerOrderHistory from "./CustomerOrderHistory";
+import PageHeading from "@/components/layout/PageHeading";
 
 const backButtonClassName = `
   px-md py-sm min-h-[40px] inline-flex items-center
@@ -69,44 +70,22 @@ function CustomerDetailContent({ adminId, customerId }) {
 
   return (
     <div className="flex flex-col min-w-0">
-      <header
-        className="bg-surface border-b border-outline-variant
-          px-md lg:px-xl py-md flex flex-wrap
-          items-center justify-between gap-md"
-      >
-        <div className="min-w-0">
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Admin / Customers / {customer.name}
-          </p>
+      <PageHeading
+        eyebrow={`Admin / Customers / ${customer.name}`}
+        title={<>{customer.name}<span className="ml-2 inline-flex flex-wrap gap-2 align-middle"><CustomerVerificationBadge verified={customer.isEmailVerified} detailed /><CustomerStatusBadge status={customer.status} /></span></>}
+        action={<Link href="/admin/customers" className={backButtonClassName}>Back to Customers</Link>}
+      />
 
-          <div className="flex flex-wrap items-center gap-sm">
-            <h1 className="font-headline text-headline-md text-on-surface">
-              {customer.name}
-            </h1>
-
-            <CustomerVerificationBadge
-              verified={customer.isEmailVerified}
-              detailed
-            />
-            <CustomerStatusBadge status={customer.status} />
-          </div>
-        </div>
-
-        <Link href="/admin/customers" className={backButtonClassName}>
-          Back to Customers
-        </Link>
-      </header>
-
-      <main
+      <div
         aria-busy={isFetching}
-        className="flex-1 p-md lg:p-xl flex flex-col gap-lg"
+        className="mt-lg flex flex-col gap-lg"
       >
         <CustomerProfile customer={customer} />
 
         <CustomerStatusManagement customer={customer} adminId={adminId} />
 
         <CustomerOrderHistory adminId={adminId} customerId={customerId} />
-      </main>
+      </div>
     </div>
   );
 }

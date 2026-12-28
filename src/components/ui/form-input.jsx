@@ -41,16 +41,16 @@ export function FormInput({
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={descriptionId}
-          className={`min-h-11 w-full rounded-lg border
-            bg-surface px-4 py-2 text-sm
+          className={`min-h-11 w-full rounded-md border
+            border-input-border bg-surface px-control-x py-control-y text-sm
             text-on-surface outline-none
-            placeholder:text-on-surface-variant/70
+            placeholder:text-text-muted
             transition-colors duration-150
-            disabled:cursor-not-allowed disabled:opacity-60
+            disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-disabled-surface disabled:text-disabled-text
             ${
               error
-                ? "border-error focus:ring-1 focus:ring-error"
-                : "border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"
+                ? "border-error focus-visible:outline-error"
+                : "focus-visible:outline-focus"
             }
             ${isPassword ? "pr-12" : ""}
           `}
@@ -62,7 +62,7 @@ export function FormInput({
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             onClick={() => setShowPassword((previous) => !previous)}
-            className="absolute right-4 flex items-center text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+            className="absolute right-1 inline-flex size-11 items-center justify-center text-on-surface-variant hover:text-on-surface focus-visible:outline-focus"
           >
             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>

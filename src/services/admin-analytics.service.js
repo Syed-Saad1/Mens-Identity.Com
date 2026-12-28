@@ -1,6 +1,8 @@
 import "server-only";
 
 import { adminAnalyticsRepository } from "@/repositories/admin-analytics.repository";
+import { bestSellerRepository } from "@/repositories/best-seller.repository";
+import { bestSellerService } from "@/services/best-seller.service";
 
 import {
   getPakistanDateKey,
@@ -187,48 +189,6 @@ const buildCityRevenue = (payments, orders) => {
     .sort((a, b) => b.revenue - a.revenue || a.city.localeCompare(b.city))
     .slice(0, TOP_CITY_LIMIT);
 };
-const buildBestSellingProducts = (soldVariants, variants) => {
-  const variantMap = new Map(variants.map((variant) => [variant.id, variant]));
-
-  const productMap = new Map();
-
-  for (const row of soldVariants) {
-    const variant = variantMap.get(row.variantId);
-
-    const product = variant?.product;
-
-    const key = variant?.productId
-      ? `product:${variant.productId}`
-      : `variant:${row.variantId}`;
-
-    const existing = productMap.get(key) ?? {
-      productId: variant?.productId ?? null,
-
-      productName: product?.name ?? row.productName,
-
-      categoryName: product?.category?.name ?? "Unknown Category",
-
-      unitsSold: 0,
-
-      revenue: 0,
-    };
-
-    existing.unitsSold += row._sum.quantity ?? 0;
-
-    existing.revenue += row._sum.totalPrice ?? 0;
-
-    productMap.set(key, existing);
-  }
-
-  return Array.from(productMap.values())
-    .sort(
-      (a, b) =>
-        b.unitsSold - a.unitsSold ||
-        b.revenue - a.revenue ||
-        a.productName.localeCompare(b.productName),
-    )
-    .slice(0, TOP_PRODUCT_LIMIT);
-};
 export const adminAnalyticsService = {
   getDashboard: async ({ days = 7 } = {}) => {
     const { startDate, endDate, previousStartDate, previousEndDate } =
@@ -348,16 +308,17 @@ export const adminAnalyticsService = {
     const [orders, variants] = await Promise.all([
       adminAnalyticsRepository.findOrderCitiesByIds(orderIds),
 
-      adminAnalyticsRepository.findVariantProductsByIds(variantIds),
+      bestSellerRepository.findResolvableVariantsByIds(variantIds),
     ]);
 
     const revenueByPaymentMethod = buildPaymentMethodRevenue(paymentMethodRows);
 
     const topCities = buildCityRevenue(cityRevenueRows, orders);
 
-    const bestSellingProducts = buildBestSellingProducts(
+    const bestSellingProducts = bestSellerService.rank(
       soldVariantRows,
       variants,
+      TOP_PRODUCT_LIMIT,
     );
 
     const totalRevenue = revenueByPaymentMethod.reduce(

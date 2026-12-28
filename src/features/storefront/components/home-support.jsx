@@ -1,26 +1,21 @@
 import Link from "next/link";
-import { Truck, CreditCard, ShieldCheck, Headset } from "lucide-react";
+import { CreditCard, Headset, Truck } from "lucide-react";
 
-const SUPPORT_FEATURES = [
+const SHOPPING_DETAILS = [
   {
     icon: Truck,
-    title: "Flat Rs. 360 Shipping",
-    description: "Nationwide delivery across Pakistan.",
+    title: "Flat Rs. 360 delivery",
+    description: "Shipping across Pakistan.",
   },
   {
     icon: CreditCard,
-    title: "Flexible Payments",
-    description: "Cash on Delivery and Stripe Card Payment.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Verified Accounts",
-    description: "Email OTP verification protects your account.",
+    title: "Two payment options",
+    description: "Choose Stripe card payment or Cash on Delivery.",
   },
   {
     icon: Headset,
-    title: "Order Support",
-    description: "Track and manage your orders.",
+    title: "Order support",
+    description: "View and manage your orders.",
     href: "/orders",
   },
 ];
@@ -29,82 +24,37 @@ export default function HomeSupport() {
   return (
     <section
       id="support"
-      aria-label="Shopping benefits and support"
-      className="border-t border-outline-variant bg-surface px-md py-xl lg:px-xl lg:py-2xl"
+      aria-label="Shopping and order information"
+      className="bg-surface"
     >
-      <div className="mx-auto hidden max-w-7xl grid-cols-2 gap-lg md:grid lg:grid-cols-4">
-        {SUPPORT_FEATURES.map((feature) => {
-          const Icon = feature.icon;
-
-          return (
-            <div key={feature.title} className="flex items-start gap-md">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded bg-surface-container-low">
-                <Icon size={20} className="text-primary" aria-hidden="true" />
-              </div>
-
-              <div>
-                <h3 className="font-title text-title-md text-on-surface">
-                  {feature.title}
-                </h3>
-
-                {feature.href ? (
+      <div className="content-frame py-12 md:pb-16 md:pt-20 xl:pb-16 xl:pt-24">
+        <div className="grid gap-9 md:min-h-[218px] md:grid-cols-3 md:gap-8 xl:gap-[54px]">
+          {SHOPPING_DETAILS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="max-w-[328px]">
+                <div className="flex size-12 items-center justify-center rounded-full bg-surface-container-low">
+                  <Icon size={24} className="text-on-surface-variant" aria-hidden="true" />
+                </div>
+                <h2 className="mt-5 text-title-md text-on-surface">
+                  {item.title}
+                </h2>
+                {item.href ? (
                   <Link
-                    href={feature.href}
-                    className="mt-xs block text-body-sm text-on-surface-variant hover:text-primary"
+                    href={item.href}
+                    className="mt-2 inline-block text-body-md text-on-surface-variant underline-offset-4 hover:text-primary hover:underline focus-visible:outline-focus"
                   >
-                    {feature.description}
+                    {item.description}
                   </Link>
                 ) : (
-                  <p className="mt-xs text-body-sm text-on-surface-variant">
-                    {feature.description}
+                  <p className="mt-2 text-body-md text-on-surface-variant">
+                    {item.description}
                   </p>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Mobile */}
-      <div className="flex flex-col gap-md rounded-md border border-outline-variant p-md md:hidden">
-        <div className="flex items-center gap-sm">
-          <Truck
-            size={20}
-            className="shrink-0 text-primary"
-            aria-hidden="true"
-          />
-
-          <div>
-            <p className="font-label text-label-md text-on-surface">
-              Flat Rs. 360 Nationwide Shipping
-            </p>
-
-            <p className="text-body-sm text-on-surface-variant">
-              COD and Stripe supported.
-            </p>
-          </div>
+            );
+          })}
         </div>
-
-        <Link
-          href="/orders"
-          className="flex items-center gap-sm border-t border-outline-variant pt-md"
-        >
-          <Headset
-            size={20}
-            className="shrink-0 text-primary"
-            aria-hidden="true"
-          />
-
-          <div>
-            <p className="font-label text-label-md text-on-surface">
-              Order Support
-            </p>
-
-            <p className="text-body-sm text-on-surface-variant">
-              Track and manage your orders.
-            </p>
-          </div>
-        </Link>
       </div>
     </section>
   );

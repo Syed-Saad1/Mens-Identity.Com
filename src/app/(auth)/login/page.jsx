@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }) {
 
   return (
     <AuthCard
-      title="Sign in to Product"
+      title="Sign in to Men’s Identity"
       description="Access your orders, saved addresses, and checkout."
       notice={
         returnTo === "/checkout" ? (

@@ -9,6 +9,7 @@ import PaymentFilters from "./PaymentFilters";
 import PaymentTable from "./PaymentTable";
 import PaymentPagination from "./PaymentPagination";
 import { useAdminPayments } from "@/hooks/use-admin-payments";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function PaymentListClient() {
   const { data: user, isPending, isError } = useCurrentUser();
@@ -56,30 +57,18 @@ function PaymentListContent({ adminId }) {
   return (
     <div className="min-w-0">
       {}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 lg:px-8">
-        <div>
-          <p className="text-xs font-semibold text-slate-500">
-            Admin / Payments
-          </p>
-
-          <h1 className="mt-1 text-2xl font-semibold text-primary">
-            Payment Management
-          </h1>
-        </div>
-
-        <button
+      <PageHeading eyebrow="Admin / Payments" title="Payment Management" action={<button
           type="button"
           disabled={isFetching}
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2 text-sm font-medium disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
           Refresh
-        </button>
-      </header>
+        </button>} />
 
       {}
-      <main className="flex flex-col gap-6 p-4 lg:p-8">
+      <div className="mt-lg flex flex-col gap-lg">
         <PaymentFilters
           method={method}
           status={status}
@@ -123,7 +112,7 @@ function PaymentListContent({ adminId }) {
             />
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

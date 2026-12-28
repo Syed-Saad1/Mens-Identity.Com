@@ -25,6 +25,16 @@ export function usePublicProducts(params = {}) {
     staleTime: 60 * 1000,
   });
 }
+export function useBestSellers() {
+  return useQuery({
+    queryKey: queryKeys.storefront.bestSellers(),
+
+    queryFn: storefrontApi.getBestSellers,
+
+    staleTime: 60 * 1000,
+  });
+}
+
 export function usePublicProduct(slug) {
   return useQuery({
     queryKey: queryKeys.storefront.productDetail(slug),

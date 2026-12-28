@@ -108,6 +108,8 @@ export const queryKeys = {
 
     productList: (params) => ["storefront", "products", "list", params],
 
+    bestSellers: () => ["storefront", "products", "best-sellers"],
+
     productDetail: (slug) => ["storefront", "products", "detail", slug],
   },
   cart: {

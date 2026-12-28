@@ -103,7 +103,7 @@ export default function CartScreen({ userId, isAuthLoading, onCheckout }) {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-md px-md py-md pb-2xl lg:gap-xl lg:px-xl lg:py-xl">
+    <main className="page-frame page-flow flex-1">
       <nav
         aria-label="Breadcrumb"
         className="hidden items-center gap-xs text-body-sm text-on-surface-variant lg:flex"

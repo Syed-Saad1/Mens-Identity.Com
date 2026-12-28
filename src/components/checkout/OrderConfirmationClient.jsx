@@ -145,7 +145,6 @@ function ConfirmationContent({ user, orderId }) {
     payment?.method === "STRIPE" &&
     payment?.status === "PENDING";
 
-  
   useEffect(() => {
     if (!isVerifying || pollingExpired) return;
 
@@ -156,7 +155,6 @@ function ConfirmationContent({ user, orderId }) {
     return () => clearTimeout(timeout);
   }, [isVerifying, pollingExpired]);
 
-  
   useEffect(() => {
     if (!order || isError || isFetching) return;
 
@@ -168,19 +166,9 @@ function ConfirmationContent({ user, orderId }) {
     if (shouldClear) {
       try {
         clearMatchingCheckoutAttempt(user.id, order.id);
-      } catch (error) {
-        
-      }
+      } catch (error) {}
     }
-  }, [
-    user.id,
-    order?.id,
-    order?.status,
-    payment?.method,
-    payment?.status,
-    isError,
-    isFetching,
-  ]);
+  }, [user.id, order, payment?.method, payment?.status, isError, isFetching]);
 
   if (isPending) {
     return (
@@ -206,10 +194,10 @@ function ConfirmationContent({ user, orderId }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <ConfirmationHeader />
 
-      <main className="max-w-200 w-full mx-auto px-4 lg:px-8 py-6 lg:py-12 pb-12">
+      <main className="checkout-confirmation-frame">
         <OrderConfirmationCard
           order={order}
           user={user}

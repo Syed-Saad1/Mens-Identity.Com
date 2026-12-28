@@ -6,15 +6,15 @@ export default function ActiveProductFilters({ filter }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-sm">
-      <span className="text-body-sm text-on-surface-variant">
-        Active filters:
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-sm font-medium text-on-surface">
+        Applied filters:
       </span>
 
       {filter.activeFilters.map((item) => (
         <span
           key={item.id}
-          className="inline-flex items-center gap-xs rounded border border-outline-variant bg-surface px-sm py-xs font-label text-label-sm text-on-surface"
+          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-outline-variant bg-surface pl-3 text-sm text-on-surface"
         >
           <span>{item.label}</span>
 
@@ -22,7 +22,7 @@ export default function ActiveProductFilters({ filter }) {
             type="button"
             aria-label={`Remove ${item.label} filter`}
             onClick={() => filter.removeFilter(item)}
-            className="text-on-surface-variant hover:text-on-surface"
+            className="inline-flex size-9 items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface"
           >
             <X size={14} />
           </button>

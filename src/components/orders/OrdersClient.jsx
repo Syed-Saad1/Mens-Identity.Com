@@ -45,7 +45,7 @@ function OrdersContent({ user }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <AccountOrderLayout user={user}>
         <section className="flex flex-col gap-6">
           <div>

@@ -15,6 +15,7 @@ import TopCities from "./TopCities";
 import BestSellingProducts from "./BestSellingProducts";
 
 import { getCurrentPakistanMonth } from "../utils/analytics-display";
+import PageHeading from "@/components/layout/PageHeading";
 
 function SalesAnalyticsContent({ user }) {
   const [month, setMonth] = useState(getCurrentPakistanMonth);
@@ -25,18 +26,7 @@ function SalesAnalyticsContent({ user }) {
   return (
     <div className="flex-1 flex flex-col min-w-0">
       {}
-      <header className="bg-surface border-b border-outline-variant px-md lg:px-xl py-md flex flex-wrap items-center justify-between gap-md">
-        <div>
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Admin / Sales Analytics
-          </p>
-
-          <h1 className="font-headline text-headline-md text-on-surface">
-            Sales &amp; Payment Analytics
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-sm">
+      <PageHeading eyebrow="Admin / Sales Analytics" title="Sales & Payment Analytics" action={
           <input
             type="month"
             aria-label="Sales reporting month"
@@ -53,14 +43,13 @@ function SalesAnalyticsContent({ user }) {
                 setMonth(value);
               }
             }}
-            className="px-md py-xs rounded bg-background border border-outline-variant font-label text-label-sm text-on-surface"
+            className="min-h-11 rounded-lg border border-outline-variant bg-background px-3 font-label text-label-sm text-on-surface"
           />
-        </div>
-      </header>
+      } />
 
       {}
-      <main
-        className="flex-1 p-md lg:p-xl flex flex-col gap-xl"
+      <div
+        className="mt-lg flex flex-col gap-xl"
         aria-busy={isFetching}
       >
         {isPending ? (
@@ -102,7 +91,7 @@ function SalesAnalyticsContent({ user }) {
             <BestSellingProducts products={data.bestSellingProducts} />
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,9 @@ import Image from "next/image";
 
 export default function CartItem({ item, disabled, onUpdate, onRemove }) {
   const { product, variant, quantity } = item;
-
+  const User = ["Basit", "Mujtaba", "Arslan", "Ubaid"];
+  User.filter("Basit");
+  console.log(User);
   const name = product?.name ?? "Unavailable product";
 
   const variantLabel =

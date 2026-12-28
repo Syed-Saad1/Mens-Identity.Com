@@ -7,6 +7,7 @@ import { LoaderCircle, RefreshCw, ShieldCheck } from "lucide-react";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 
 import { useAdminDashboard } from "@/hooks/use-admin-analytics";
+import PageHeading from "@/components/layout/PageHeading";
 
 import DashboardMetrics from "./DashboardMetrics";
 import DailySalesChart from "./DailySalesChart";
@@ -25,23 +26,12 @@ function DashboardContent({ user }) {
   return (
     <div className="min-w-0 flex flex-col">
       {}
-      <header className="bg-surface border-b border-outline-variant px-md lg:px-xl py-md flex flex-wrap items-center justify-between gap-md">
-        <div>
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Admin / Overview
-          </p>
-
-          <h1 className="font-headline text-headline-md text-on-surface">
-            Operations Dashboard
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-sm">
+      <PageHeading eyebrow="Admin / Overview" title="Operations Dashboard" action={<>
           <select
             aria-label="Dashboard reporting period"
             value={days}
             onChange={(event) => setDays(Number(event.target.value))}
-            className="px-md py-xs rounded bg-background border border-outline-variant font-label text-label-sm text-on-surface"
+            className="min-h-11 rounded-lg border border-outline-variant bg-background px-3 font-label text-label-sm text-on-surface"
           >
             <option value={7}>Last 7 Days</option>
             <option value={14}>Last 14 Days</option>
@@ -54,24 +44,23 @@ function DashboardContent({ user }) {
             disabled={isFetching}
             aria-label="Refresh dashboard"
             title="Refresh dashboard"
-            className="p-sm rounded bg-background border border-outline-variant disabled:opacity-50"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-outline-variant bg-background disabled:opacity-50"
           >
             <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
           </button>
 
-          <div className="flex items-center gap-xs px-md py-xs rounded bg-background border border-outline-variant">
+          <div className="flex min-h-11 items-center gap-xs rounded-lg border border-outline-variant bg-background px-3">
             <ShieldCheck size={18} />
 
             <span className="font-label text-label-sm text-on-surface">
               {user.name || "Administrator"}
             </span>
           </div>
-        </div>
-      </header>
+        </>} />
 
       {}
-      <main
-        className="flex-1 p-md lg:p-xl flex flex-col gap-xl"
+      <div
+        className="mt-lg flex flex-col gap-xl"
         aria-busy={isFetching}
       >
         {isPending ? (
@@ -123,7 +112,7 @@ function DashboardContent({ user }) {
             </div>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

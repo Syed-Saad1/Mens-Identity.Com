@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
@@ -29,11 +29,14 @@ export default function CustomerOrderHistory({ adminId, customerId }) {
   const orders = data?.orders ?? [];
   const totalPages = data?.pagination?.totalPages;
 
-  useEffect(() => {
-    if (typeof totalPages === "number" && page > Math.max(1, totalPages)) {
-      setPage(Math.max(1, totalPages));
-    }
-  }, [page, totalPages]);
+  if (
+    !isFetching &&
+    !isError &&
+    Number.isInteger(totalPages) &&
+    page > Math.max(1, totalPages)
+  ) {
+    setPage(Math.max(1, totalPages));
+  }
 
   return (
     <section

@@ -2,8 +2,9 @@ import { requirePageRole } from "@/utils/auth/page-guard";
 import { ROLES } from "@/constants/roles";
 
 import Link from "next/link";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import AdminSidebar from "@/features/admin/components/AdminSidebar";
+import BrandMark from "@/components/layout/BrandMark";
 
 export default async function AdminLayout({ children }) {
   await requirePageRole(ROLES.ADMIN);
@@ -13,12 +14,10 @@ export default async function AdminLayout({ children }) {
       <AdminSidebar />
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-outline-variant bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <ShieldCheck size={16} className="text-accent" aria-hidden="true" />
-            <span>Product</span>
-            <span aria-hidden="true">/</span>
-            <span className="font-semibold text-primary">Admin workspace</span>
+        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between border-b border-outline-variant bg-white px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <BrandMark size="sm" showName={false} />
+            <span className="text-sm font-semibold text-primary">Operations workspace</span>
           </div>
           <Link
             href="/"
@@ -29,7 +28,7 @@ export default async function AdminLayout({ children }) {
             <span className="sm:hidden">Store</span>
           </Link>
         </header>
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="admin-frame">{children}</main>
       </div>
     </div>
   );

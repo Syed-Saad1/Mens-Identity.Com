@@ -1,105 +1,49 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Truck, CreditCard } from "lucide-react";
 
 export default function HomeHero() {
   return (
-    <section className="bg-white">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-6 px-4 py-7 sm:py-10 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
-        {}
-        <div className="order-2 flex flex-col gap-4 lg:order-1 lg:col-span-5 lg:gap-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Thoughtful finds, better everyday
-          </p>
-          <h1 className="max-w-xl text-balance text-[34px] font-bold leading-[1.12] tracking-[-0.045em] text-primary sm:text-4xl lg:text-[54px]">
-            Everyday essentials, <span className="text-accent">considered.</span>
+    <section className="overflow-hidden bg-surface-container-low">
+      <div className="content-frame grid items-center gap-6 pt-10 sm:gap-8 sm:pt-12 lg:min-h-[440px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pt-0">
+        <div className="flex flex-col items-start">
+          <h1 className="text-headline-lg font-semibold text-on-surface">
+            Fresh arrivals online
           </h1>
-
-          <p className="max-w-prose text-sm leading-6 text-slate-600 lg:text-base lg:leading-7">
-            Discover clever tech, audio, workspace, and home pieces selected for
-            the way you live. Simple prices in rupees, delivered across Pakistan.
+          <p className="mt-2.5 text-body-md text-on-surface-variant">
+            Explore the latest products added to the store.
           </p>
-
-          {}
-          <div className="grid grid-cols-2 gap-2 lg:flex lg:gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-12">
             <Link
-              href="#featured"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#20314d] lg:min-h-12 lg:px-6 lg:text-sm"
+              href="/products?sort=newest"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-medium text-on-primary transition-colors hover:bg-secondary focus-visible:outline-focus"
             >
-              Shop Featured
-              <ArrowRight
-                size={20}
-                className="hidden lg:block"
-                aria-hidden="true"
-              />
+              View new arrivals
+              <span aria-hidden="true">→</span>
             </Link>
-
             <Link
-              href="#discounted"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-slate-50 lg:min-h-12 lg:px-6 lg:text-sm"
+              href="/products"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-on-surface-variant underline decoration-outline-variant underline-offset-4 transition-colors hover:text-on-surface hover:decoration-on-surface focus-visible:outline-focus"
             >
-              <span className="lg:hidden">View Deals</span>
-              <span className="hidden lg:inline">View Markdowns</span>
+              Shop all clothing
             </Link>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 border-t border-slate-200 pt-4 lg:gap-5">
-            <div>
-              <Truck
-                size={17}
-                className="mb-2 text-accent"
-                aria-hidden="true"
-              />
-              <p className="text-xs font-semibold text-primary sm:text-sm">
-                Rs. 360
-              </p>
-              <p className="text-[10px] text-slate-500 sm:text-xs">
-                Nationwide delivery
-              </p>
-            </div>
-
-            <div>
-              <CreditCard
-                size={17}
-                className="mb-2 text-accent"
-                aria-hidden="true"
-              />
-              <p className="text-xs font-semibold text-primary sm:text-sm">
-                COD & Card
-              </p>
-              <p className="text-[10px] text-slate-500 sm:text-xs">
-                Flexible payment
-              </p>
-            </div>
-
-            <div>
-              <ShieldCheck
-                size={17}
-                className="mb-2 text-accent"
-                aria-hidden="true"
-              />
-              <p className="text-xs font-semibold text-primary sm:text-sm">
-                Clear pricing
-              </p>
-              <p className="text-[10px] text-slate-500 sm:text-xs">
-                Prices in rupees
-              </p>
-            </div>
           </div>
         </div>
 
-        <div className="order-1 lg:order-2 lg:col-span-7">
-          <div className="relative aspect-[1.55/1] overflow-hidden rounded-xl bg-slate-100 shadow-[0_22px_60px_-35px_rgba(16,27,45,0.42)] sm:aspect-[1.65/1]">
-            <Image
-              src="/images/home-hero.png"
-              alt="Curated electronics and home essentials"
-              fill
-              preload
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
+        <figure className="relative mx-auto h-[300px] w-full max-w-[340px] overflow-hidden lg:mx-0 lg:h-[440px] lg:overflow-visible lg:-translate-x-4">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-[-45px] right-1/2 size-[260px] translate-x-1/2 rounded-full bg-surface-container sm:bottom-[-35px] lg:bottom-auto lg:right-0 lg:top-[89px] lg:size-[340px] lg:translate-x-0"
+          />
+          <Image
+            src="/images/mens-identity-hero.png"
+            alt="Model wearing a white graphic T-shirt"
+            width={765}
+            height={1122}
+            sizes="(min-width: 1024px) 260px, 210px"
+            preload
+            className="absolute bottom-[-8px] right-1/2 w-[210px] max-w-none translate-x-1/2 lg:bottom-auto lg:right-0 lg:top-[66px] lg:w-[260px] lg:translate-x-0"
+          />
+        </figure>
       </div>
     </section>
   );

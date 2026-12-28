@@ -146,7 +146,7 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <CheckoutHeader
         step={2}
         total={total}
@@ -154,7 +154,7 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
         backLabel="Delivery Details"
       />
 
-      <main className="max-w-7xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-8 pb-12">
+      <main className="checkout-frame">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
           <section
             aria-label="Payment method selection"

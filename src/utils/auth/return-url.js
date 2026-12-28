@@ -10,7 +10,10 @@ export function getSafeReturnUrl(value) {
     return null;
   }
 
-  if (!ALLOWED_RETURN_URLS.has(value)) {
+  if (
+    !ALLOWED_RETURN_URLS.has(value) &&
+    !/^\/products\/[a-z0-9]+(?:-[a-z0-9]+)*#product-reviews$/.test(value)
+  ) {
     return null;
   }
 

@@ -3,7 +3,7 @@ export default function CartSkeleton() {
     <main
       role="status"
       aria-label="Loading shopping cart"
-      className="mx-auto w-full max-w-7xl animate-pulse px-md py-md lg:px-xl lg:py-xl"
+      className="page-frame animate-pulse"
     >
       <div className="mb-lg h-8 w-48 rounded bg-surface-container" />
 

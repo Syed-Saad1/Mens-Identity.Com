@@ -54,6 +54,7 @@ export function buildPublicProductPipeline(query) {
     discounted,
     featured,
     sort = "featured",
+    productIds,
   } = query;
 
   const selectedCategories = categories ?? (category ? [category] : []);
@@ -64,6 +65,12 @@ export function buildPublicProductPipeline(query) {
     status: "ACTIVE",
     deletedAt: null,
   };
+
+  if (productIds !== undefined) {
+    productMatch._id = {
+      $in: productIds.map((id) => ({ $oid: id })),
+    };
+  }
 
   if (featured !== undefined) {
     productMatch.isFeatured = featured;

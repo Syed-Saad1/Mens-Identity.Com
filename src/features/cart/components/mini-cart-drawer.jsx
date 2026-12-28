@@ -104,7 +104,7 @@ export default function MiniCartDrawer({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-105 overflow-hidden border border-outline-variant bg-surface p-0 text-on-surface shadow-lg backdrop:bg-black/40"
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-[440px] overflow-hidden border border-outline-variant bg-surface p-0 text-on-surface shadow-xl backdrop:bg-black/40"
     >
       <div className="flex h-full flex-col">
         {}
@@ -121,7 +121,7 @@ export default function MiniCartDrawer({
             type="button"
             aria-label="Close cart"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded border border-outline-variant hover:bg-surface-container-low"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-outline-variant hover:bg-surface-container-low"
           >
             <X size={20} />
           </button>
@@ -130,13 +130,15 @@ export default function MiniCartDrawer({
         {}
         <div className="flex-1 overflow-y-auto p-lg">
           {cart.isLoading ? (
-            <p>Loading cart...</p>
+            <p role="status" className="text-body-md text-on-surface-variant">Loading cart...</p>
           ) : cart.isError ? (
             <p className="text-error">Unable to load shopping cart.</p>
           ) : cart.items.length === 0 ? (
-            <p className="text-body-md text-on-surface-variant">
-              Your cart is empty.
-            </p>
+            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
+              <ShoppingBag size={30} className="text-on-surface-variant" aria-hidden="true" />
+              <p className="font-semibold">Your cart is empty.</p>
+              <Link href="/products" onClick={onClose} className="min-h-11 inline-flex items-center rounded-lg bg-primary px-4 font-semibold text-white">Browse products</Link>
+            </div>
           ) : (
             <div className="divide-y divide-outline-variant">
               {cart.items.map((item) => (

@@ -9,11 +9,96 @@ function formatPKR(price) {
   return `Rs. ${Number(price).toLocaleString("en-PK")}`;
 }
 
+function CompactProductCard({ product, listing = false }) {
+  const href = `/products/${product.slug}`;
+  const catalogCard =
+    listing || product.price == null ? getProductCardData(product) : null;
+  const image = listing
+    ? catalogCard.image
+    : (product.image ?? catalogCard?.image);
+  const price = listing
+    ? catalogCard.price
+    : (product.price ?? catalogCard?.price);
+  const originalPrice = listing
+    ? catalogCard.originalPrice
+    : (product.originalPrice ?? catalogCard?.originalPrice);
+  const stock = listing
+    ? catalogCard.stock
+    : (product.stock ?? catalogCard?.stock ?? 0);
+  const discount = listing
+    ? catalogCard.discount
+    : (product.discountPercentage ?? catalogCard?.discount ?? 0);
+  const hasDiscount = discount > 0 && originalPrice > price;
+
+  return (
+    <article className="flex min-w-0 flex-col rounded-sm  px-2 py-4">
+      <Link
+        href={href}
+        className="block aspect-31/39 overflow-hidden rounded-sm bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        {image ? (
+          <Image
+            src={image}
+            width={400}
+            height={520}
+            alt={product.name}
+            loading="lazy"
+            sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
+            className="h-full w-full object-contain p-2"
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center text-on-surface-variant">
+            <ImageOff size={40} aria-hidden="true" />
+            <span className="sr-only">Image unavailable</span>
+          </span>
+        )}
+      </Link>
+
+      <div className="flex min-w-0 flex-col gap-3 pt-6">
+        <h3 className="min-w-0 text-sm font-medium leading-6 text-primary">
+          <Link
+            href={href}
+            className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {product.name}
+          </Link>
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="shrink-0 rounded-full border border-outline-variant px-4 py-0.5 text-xs font-medium leading-6 text-primary">
+            {stock > 0 ? "In stock" : "Out of stock"}
+          </span>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="whitespace-nowrap text-sm leading-6 text-on-surface-variant tabular-nums">
+              {price == null ? "Price unavailable" : formatPKR(price)}
+            </span>
+            {hasDiscount && (
+              <span className="whitespace-nowrap text-xs leading-5 text-text-muted line-through tabular-nums">
+                {formatPKR(originalPrice)}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function ProductCard({
   product,
   onAddToCart,
   isAdding = false,
+  appearance = "default",
 }) {
+  if (appearance === "best-selling" || appearance === "listing") {
+    return (
+      <CompactProductCard
+        product={product}
+        listing={appearance === "listing"}
+      />
+    );
+  }
+
   const {
     variant,
     sku,
@@ -55,8 +140,8 @@ export default function ProductCard({
   }
 
   return (
-    <article className="group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-surface transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_30px_-20px_rgba(16,27,45,0.35)]">
-      {                                    }
+    <article className="group flex h-full flex-col justify-between overflow-hidden border-b border-outline-variant bg-white transition-colors duration-200 hover:border-primary">
+      {}
       <Link
         href={href}
         className="relative block aspect-square overflow-hidden bg-surface-container-low"
@@ -68,7 +153,8 @@ export default function ProductCard({
             width={400}
             alt={product.name}
             loading="lazy"
-            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] ${
+            sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
+            className={`h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.025] ${
               isOutOfStock ? "opacity-75" : ""
             }`}
           />
@@ -79,15 +165,15 @@ export default function ProductCard({
         )}
 
         <span
-          className={`absolute left-sm top-sm rounded-sm px-sm py-xs font-label text-label-sm ${badge.className}`}
+          className={`absolute left-2 top-2 rounded-sm px-2 py-1 font-label text-label-sm ${badge.className}`}
         >
           {badge.label}
         </span>
       </Link>
 
-      {                         }
-      <div className="flex flex-1 flex-col gap-sm p-md">
-        <header>
+      {}
+      <div className="flex flex-1 flex-col gap-sm px-1 pb-sm pt-md">
+        <header className="min-h-[70px]">
           <p className="text-label-sm text-on-surface-variant">
             {product.category?.name}
 
@@ -98,17 +184,17 @@ export default function ProductCard({
                 : ""}
           </p>
 
-          <h3 className="mt-xs font-title text-title-md text-on-surface">
+          <h3 className="mt-xs line-clamp-2 font-title text-title-md text-on-surface">
             <Link href={href}>{product.name}</Link>
           </h3>
         </header>
 
-        {         }
-        <p className="font-mono text-mono-sm text-on-surface-variant">
+        {}
+        <p className="break-all font-mono text-mono-sm text-on-surface-variant">
           SKU: {sku}
         </p>
 
-        {           }
+        {}
         <div className="mt-auto flex flex-wrap items-baseline gap-sm pt-xs">
           <span className="font-title text-title-md text-on-surface tabular-nums">
             {price !== null ? formatPKR(price) : "Price unavailable"}
@@ -122,13 +208,13 @@ export default function ProductCard({
         </div>
       </div>
 
-      {                    }
-      <footer className="p-md pt-0">
+      {}
+      <footer className="px-1 pb-md pt-xs">
         {isOutOfStock || !variant ? (
           <button
             type="button"
             disabled
-            className="inline-flex min-h-10 w-full cursor-not-allowed items-center justify-center gap-sm rounded border border-outline-variant bg-surface-container-low px-md py-sm font-label text-label-lg text-on-surface"
+            className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-sm rounded-lg border border-outline-variant bg-surface-container-low px-md py-sm font-label text-label-lg text-on-surface-variant"
           >
             Out of Stock
           </button>
@@ -137,7 +223,7 @@ export default function ProductCard({
             type="button"
             disabled={isAdding}
             onClick={() => onAddToCart(product, variant)}
-            className="inline-flex min-h-10 w-full items-center justify-center gap-sm rounded bg-primary px-md py-sm font-label text-label-lg text-on-primary transition-colors hover:bg-on-surface disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-sm rounded-lg bg-primary px-md py-sm font-label text-label-lg text-on-primary transition-colors hover:bg-accent disabled:opacity-60"
           >
             <ShoppingCart size={18} />
 
@@ -146,7 +232,7 @@ export default function ProductCard({
         ) : (
           <Link
             href={href}
-            className="inline-flex min-h-10 w-full items-center justify-center gap-sm rounded bg-primary px-md py-sm font-label text-label-lg text-on-primary transition-colors hover:bg-on-surface"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-sm rounded-lg bg-primary px-md py-sm font-label text-label-lg text-on-primary transition-colors hover:bg-accent"
           >
             View Product
           </Link>

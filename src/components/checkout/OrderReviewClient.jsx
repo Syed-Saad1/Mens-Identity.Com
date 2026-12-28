@@ -436,7 +436,7 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <CheckoutHeader
         step={3}
         total={preview.pricing.totalAmount}
@@ -444,7 +444,7 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
         backLabel="Payment"
       />
 
-      <main className="max-w-7xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-8 pb-12">
+      <main className="checkout-frame">
         {error && (
           <p role="alert" className="mb-4 text-sm text-red-600">
             {error}

@@ -21,13 +21,13 @@ export function OtpInput({
 
   return (
     <div className="space-y-2">
-      <div className="relative rounded-lg focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+      <div className="relative rounded-md focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
         <div aria-hidden="true" className="grid grid-cols-6 gap-2">
           {Array.from({ length }).map((_, index) => (
             <div
               key={index}
               className={`flex h-12 min-w-0 items-center
-                justify-center rounded-lg bg-surface
+                justify-center rounded-md bg-surface
                 font-mono text-lg font-medium
                 text-on-surface tabular-nums
                 transition-colors
@@ -38,7 +38,7 @@ export function OtpInput({
                       ? "border-2 border-primary"
                       : index === value.length
                         ? "border-2 border-primary"
-                        : "border border-outline-variant"
+                        : "border border-outline"
                 }
                 ${disabled ? "opacity-60" : ""}
               `}

@@ -9,6 +9,7 @@ import { useAdminOrders } from "@/hooks/use-admin-orders";
 import OrderFilters from "./OrderFilters";
 import OrderTable from "./OrderTable";
 import OrderPagination from "./OrderPagination";
+import PageHeading from "@/components/layout/PageHeading";
 
 const PAGE_LIMIT = 10;
 
@@ -19,7 +20,6 @@ function OrderListContent({ adminId }) {
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
 
-  
   useEffect(() => {
     const timeout = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -57,12 +57,14 @@ function OrderListContent({ adminId }) {
 
   const totalPages = pagination?.totalPages;
 
-  
-  useEffect(() => {
-    if (typeof totalPages === "number" && page > Math.max(1, totalPages)) {
-      setPage(Math.max(1, totalPages));
-    }
-  }, [page, totalPages]);
+  if (
+    !isFetching &&
+    !isError &&
+    Number.isInteger(totalPages) &&
+    page > Math.max(1, totalPages)
+  ) {
+    setPage(Math.max(1, totalPages));
+  }
 
   const handleStatusChange = (value) => {
     setStatus(value);
@@ -77,32 +79,9 @@ function OrderListContent({ adminId }) {
   return (
     <div className="flex flex-col min-w-0">
       {}
-      <header
-        className="bg-surface border-b border-outline-variant
-          px-md lg:px-xl py-md flex flex-wrap
-          items-center justify-between gap-md"
-      >
-        <div>
-          <p
-            className="font-label text-label-sm
-              text-on-surface-variant"
-          >
-            Admin / Orders
-          </p>
+      <PageHeading eyebrow="Admin / Orders" title="Order Management" />
 
-          <h1
-            className="font-headline text-headline-md
-              text-on-surface"
-          >
-            Order Management
-          </h1>
-        </div>
-      </header>
-
-      <main
-        className="flex-1 p-md lg:p-xl
-          flex flex-col gap-lg"
-      >
+      <div className="mt-lg flex flex-col gap-lg">
         {}
         <OrderFilters
           search={search}
@@ -162,7 +141,7 @@ function OrderListContent({ adminId }) {
             </>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

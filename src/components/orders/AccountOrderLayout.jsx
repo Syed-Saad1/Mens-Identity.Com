@@ -20,31 +20,31 @@ const accountLinks = [
 
 export default function AccountOrderLayout({ user, children }) {
   return (
-    <main className="max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 lg:py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
-          <div className="hidden lg:block border-b border-slate-200 pb-4">
+    <main className="page-frame">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <aside className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-white p-3 lg:col-span-3 lg:p-4">
+          <div className="hidden border-b border-outline-variant pb-4 lg:block">
             <p className="font-semibold wrap-break-word">{user.name}</p>
 
-            <p className="text-xs text-slate-500 break-all">{user.email}</p>
+            <p className="break-all text-xs text-on-surface-variant">{user.email}</p>
           </div>
 
           <nav
             aria-label="Account navigation"
-            className="flex lg:flex-col gap-1 overflow-x-auto"
+            className="flex gap-1 overflow-x-auto lg:flex-col"
           >
             {accountLinks.map((item) => {
               const Icon = item.icon;
 
               const className =
-                "flex items-center gap-3 px-3 py-3 rounded-lg text-sm whitespace-nowrap";
+                "flex min-h-11 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-3 text-sm";
 
               return item.href ? (
                 <Link
                   key={item.label}
                   href={item.href}
                   aria-current="page"
-                  className={`${className} bg-slate-100 text-primary font-semibold`}
+                  className={`${className} bg-primary text-white font-semibold`}
                 >
                   <Icon size={18} />
                   {item.label}
@@ -53,7 +53,7 @@ export default function AccountOrderLayout({ user, children }) {
                 <span
                   key={item.label}
                   aria-disabled="true"
-                  className={`${className} text-slate-400`}
+                  className={`${className} text-on-surface-variant`}
                 >
                   <Icon size={18} />
                   {item.label}
@@ -63,7 +63,7 @@ export default function AccountOrderLayout({ user, children }) {
           </nav>
         </aside>
 
-        <div className="lg:col-span-9 min-w-0">{children}</div>
+        <div className="min-w-0 lg:col-span-9">{children}</div>
       </div>
     </main>
   );

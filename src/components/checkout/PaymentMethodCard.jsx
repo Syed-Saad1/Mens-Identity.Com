@@ -91,7 +91,7 @@ export default function PaymentMethodCard({
             <ExternalLink size={18} className="shrink-0 text-primary" />
 
             <p>
-              After placing your order, you will be redirected to Stripe's
+              After placing your order, you will be redirected to Stripe&apos;s
               secure checkout page to complete your payment. Your card details
               are handled by Stripe.
             </p>

@@ -22,7 +22,7 @@ const FEATURES = [
 
 export default function AboutScreen() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-xl px-md py-xl lg:px-xl">
+    <main className="page-frame page-flow flex-1">
       <section className="grid grid-cols-1 items-center gap-xl rounded-lg border border-outline-variant bg-surface p-md lg:grid-cols-2 lg:p-xl">
         <div className="flex flex-col gap-md">
           <span className="w-fit rounded-sm bg-accent-container px-sm py-xs font-label text-label-sm text-on-accent-container">

@@ -3,7 +3,6 @@
 import Link from "next/link";
 
 import {
-  ArrowLeft,
   ArrowRight,
   Pencil,
   Package,
@@ -24,6 +23,7 @@ import ProductStatusManager from "../components/product-status-manager";
 
 import ProductDeleteSection from "../components/product-delete-section";
 import ProductGallery from "../components/product-gallery";
+import PageHeading from "@/components/layout/PageHeading";
 
 const formatDate = (date) => {
   if (!date) return "—";
@@ -153,44 +153,29 @@ export default function ProductDetailScreen({ productId }) {
   ];
 
   return (
-    <div className="space-y-6">
-      <Link
-        href="/admin/products"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"
-      >
-        <ArrowLeft size={16} />
-        Back to Products
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">
-              {product.name}
-            </h1>
-
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                productStatusStyles[product.status] ??
-                "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {product.status}
-            </span>
-          </div>
-
-          <p className="mt-1 text-sm text-slate-500">
-            {product.category?.name ?? "Uncategorized"}
-          </p>
-        </div>
-
-        <Link
+    <div className="flex flex-col gap-lg">
+      <PageHeading
+        eyebrow="Admin / Catalog"
+        title={<span className="break-words">{product.name}</span>}
+        description={product.category?.name ?? "Uncategorized"}
+        action={<>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-medium ${
+              productStatusStyles[product.status] ??
+              "bg-slate-100 text-slate-600"
+            }`}
+          >
+            {product.status}
+          </span>
+          <Link
           href={`/admin/products/${product.id}/edit`}
           className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white"
-        >
-          <Pencil size={16} />
-          Edit Product
-        </Link>
-      </div>
+          >
+            <Pencil size={16} />
+            Edit Product
+          </Link>
+        </>}
+      />
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map(({ label, value, icon: Icon }) => (
           <div

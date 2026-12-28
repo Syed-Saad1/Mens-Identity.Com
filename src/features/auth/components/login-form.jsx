@@ -109,7 +109,7 @@ export function LoginForm({ returnTo }) {
       </form>
 
       <p className="border-t border-outline-variant pt-2 text-center text-sm text-on-surface-variant">
-        New to Product?{" "}
+        New to Men’s Identity?{" "}
         <Link
           href={buildAuthUrl("/register", returnTo)}
           className="text-xs font-semibold text-on-surface hover:underline"

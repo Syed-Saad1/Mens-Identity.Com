@@ -10,6 +10,7 @@ import CustomerFilters from "./CustomerFilters";
 import CustomerTable from "./CustomerTable";
 
 import OrderPagination from "../../orders/components/OrderPagination";
+import PageHeading from "@/components/layout/PageHeading";
 
 function CustomerListContent({ adminId }) {
   const [page, setPage] = useState(1);
@@ -47,31 +48,20 @@ function CustomerListContent({ adminId }) {
 
   const totalPages = data?.pagination?.totalPages;
 
-  useEffect(() => {
-    if (typeof totalPages === "number" && page > Math.max(1, totalPages)) {
-      setPage(Math.max(1, totalPages));
-    }
-  }, [page, totalPages]);
+  if (
+    !isFetching &&
+    !isError &&
+    Number.isInteger(totalPages) &&
+    page > Math.max(1, totalPages)
+  ) {
+    setPage(Math.max(1, totalPages));
+  }
 
   return (
     <div className="flex flex-col min-w-0">
-      <header
-        className="bg-surface border-b border-outline-variant
-          px-md lg:px-xl py-md flex flex-wrap
-          items-center justify-between gap-md"
-      >
-        <div>
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Admin / Customers
-          </p>
+      <PageHeading eyebrow="Admin / Customers" title="Customer Directory" />
 
-          <h1 className="font-headline text-headline-md text-on-surface">
-            Customer Directory
-          </h1>
-        </div>
-      </header>
-
-      <main className="flex-1 p-md lg:p-xl flex flex-col gap-lg">
+      <div className="mt-lg flex flex-col gap-lg">
         <CustomerFilters
           search={search}
           status={status}
@@ -125,7 +115,7 @@ function CustomerListContent({ adminId }) {
             </>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

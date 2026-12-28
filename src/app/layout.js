@@ -1,6 +1,6 @@
 import "./globals.css";
 import AppProvider from "@/providers/app-provider";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
 import "@fontsource-variable/fira-code";
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
         <AppProvider>{children}</AppProvider>
       </body>

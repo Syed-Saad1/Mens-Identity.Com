@@ -1,260 +1,314 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #101b2d;
+  --container-content: 1116px;
+  /* Verified Figma homepage neutral swatches. */
+  --color-primary: #0e1422;
   --color-on-primary: #ffffff;
-  --color-primary-container: #e8eef8;
-  --color-on-primary-container: #101b2d;
-
-  --color-accent: #315fbe;
+  --color-primary-container: #f6f6f6;
+  --color-on-primary-container: #202533;
+  --color-secondary: #474b57;
+  --color-on-secondary: #ffffff;
+  --color-accent: #5c5f6a;
   --color-on-accent: #ffffff;
-  --color-accent-container: #eaf0fc;
-  --color-on-accent-container: #234788;
-
-  --color-background: #f7f8fa;
-  --color-on-background: #172033;
-  --color-foreground: #172033;
-
+  --color-accent-container: #e9e9eb;
+  --color-on-accent-container: #202533;
+  --color-background: #f6f6f6;
+  --color-on-background: #202533;
+  --color-foreground: #202533;
   --color-surface: #ffffff;
-  --color-on-surface: #172033;
-  --color-on-surface-variant: #647084;
-
-  --color-surface-container-low: #f2f4f7;
-  --color-surface-container: #e9edf2;
-  --color-surface-container-high: #d5dce6;
-
-  --color-outline: #a8b0bd;
-  --color-outline-variant: #e4e7ec;
-
-  --color-success: #15803d;
+  --color-on-surface: #202533;
+  --color-on-surface-variant: #474b57;
+  --color-text-muted: #5c5f6a;
+  --color-text-subtle: #878a92;
+  --color-surface-container-low: #f6f6f6;
+  --color-surface-container: #e9e9eb;
+  --color-surface-container-high: #e6e7e8;
+  --color-outline: #878a92;
+  --color-outline-variant: #e6e7e8;
+  --color-divider: #e6e7e8;
+  --color-input-border: #878a92;
+  --color-focus: #0e1422;
+  --color-disabled-surface: #e9e9eb;
+  --color-disabled-text: #5c5f6a;
+  --color-success: #187447;
   --color-on-success: #ffffff;
-  --color-success-container: #dcfce7;
-  --color-on-success-container: #14532d;
-
-  --color-warning: #b45309;
+  --color-success-container: #e4f3eb;
+  --color-on-success-container: #145b38;
+  --color-warning: #9a5709;
   --color-on-warning: #ffffff;
-  --color-warning-container: #fef3c7;
-  --color-on-warning-container: #78350f;
-
-  --color-error: #dc2626;
+  --color-warning-container: #fff2d9;
+  --color-on-warning-container: #744108;
+  --color-error: #b42318;
   --color-on-error: #ffffff;
-  --color-error-container: #fee2e2;
-  --color-on-error-container: #7f1d1d;
-
+  --color-error-container: #fee9e7;
+  --color-on-error-container: #8c1d16;
+  /* Figma has no information-state swatch; this blue role is provisional. */
+  --color-info: #1d4ed8;
+  --color-on-info: #ffffff;
+  --color-info-container: #eff6ff;
+  --color-on-info-container: #1e3a8a;
+  /* Compatibility aliases keep existing slate-* utilities on the verified neutral ramp. */
+  --color-slate-50: #f6f6f6;
+  --color-slate-100: #e9e9eb;
+  --color-slate-200: #e6e7e8;
+  --color-slate-300: #e6e7e8;
+  --color-slate-400: #878a92;
+  --color-slate-500: #5c5f6a;
+  --color-slate-600: #474b57;
+  --color-slate-700: #202533;
+  --color-slate-800: #202533;
+  --color-slate-900: #0e1422;
+  --color-slate-950: #0e1422;
+  --spacing-stitch-2xs: 6px;
   --spacing-stitch-xs: 4px;
   --spacing-stitch-sm: 8px;
+  --spacing-stitch-3: 12px;
   --spacing-stitch-md: 16px;
   --spacing-stitch-lg: 24px;
   --spacing-stitch-xl: 32px;
+  --spacing-stitch-10: 40px;
   --spacing-stitch-2xl: 48px;
   --spacing-stitch-3xl: 64px;
-
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --spacing-control-x: 15px;
+  --spacing-control-y: 10px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
-
   --text-display-lg: 48px;
   --text-display-lg--line-height: 56px;
-  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--letter-spacing: -1.5px;
   --text-display-lg--font-weight: 700;
-
-  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile: 34px;
   --text-display-lg-mobile--line-height: 40px;
-  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--letter-spacing: -1px;
   --text-display-lg-mobile--font-weight: 700;
-
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 40px;
-  --text-headline-lg--letter-spacing: -0.25px;
-  --text-headline-lg--font-weight: 700;
-
+  --text-headline-lg--letter-spacing: -0.8px;
+  --text-headline-lg--font-weight: 600;
   --text-headline-md: 24px;
   --text-headline-md--line-height: 32px;
-  --text-headline-md--letter-spacing: -0.15px;
-  --text-headline-md--font-weight: 600;
-
+  --text-headline-md--font-weight: 650;
   --text-headline-sm: 20px;
   --text-headline-sm--line-height: 28px;
-  --text-headline-sm--letter-spacing: 0px;
-  --text-headline-sm--font-weight: 600;
-
+  --text-headline-sm--font-weight: 650;
   --text-title-lg: 18px;
   --text-title-lg--line-height: 24px;
-  --text-title-lg--letter-spacing: 0px;
-  --text-title-lg--font-weight: 600;
-
+  --text-title-lg--font-weight: 650;
   --text-title-md: 16px;
   --text-title-md--line-height: 24px;
-  --text-title-md--letter-spacing: 0px;
   --text-title-md--font-weight: 600;
-
   --text-body-lg: 16px;
   --text-body-lg--line-height: 24px;
-  --text-body-lg--letter-spacing: 0px;
-  --text-body-lg--font-weight: 400;
-
   --text-body-md: 14px;
-  --text-body-md--line-height: 20px;
-  --text-body-md--letter-spacing: 0px;
-  --text-body-md--font-weight: 400;
-
+  --text-body-md--line-height: 1.75;
   --text-body-sm: 12px;
   --text-body-sm--line-height: 16px;
-  --text-body-sm--letter-spacing: 0px;
-  --text-body-sm--font-weight: 400;
-
   --text-label-lg: 14px;
   --text-label-lg--line-height: 20px;
-  --text-label-lg--letter-spacing: 0px;
-  --text-label-lg--font-weight: 600;
-
+  --text-label-lg--font-weight: 650;
   --text-label-md: 12px;
   --text-label-md--line-height: 16px;
-  --text-label-md--letter-spacing: 0.2px;
-  --text-label-md--font-weight: 600;
-
+  --text-label-md--font-weight: 650;
   --text-label-sm: 11px;
   --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 0.3px;
-  --text-label-sm--font-weight: 600;
-
+  --text-label-sm--font-weight: 650;
   --text-mono-md: 14px;
   --text-mono-md--line-height: 20px;
-  --text-mono-md--letter-spacing: 0px;
-  --text-mono-md--font-weight: 500;
-
   --text-mono-sm: 12px;
   --text-mono-sm--line-height: 16px;
-  --text-mono-sm--letter-spacing: 0px;
-  --text-mono-sm--font-weight: 500;
-
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  --font-display: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  --font-headline: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  --font-title: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  --font-body: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-  --font-label: var(--font-jakarta, "Plus Jakarta Sans"), sans-serif;
-
-  --font-mono: var(--font-fira, "Fira Code"), monospace;
+  --font-sans: "Inter Variable", Inter, Arial, sans-serif;
+  --font-display: "Inter Variable", Inter, Arial, sans-serif;
+  --font-headline: "Inter Variable", Inter, Arial, sans-serif;
+  --font-title: "Inter Variable", Inter, Arial, sans-serif;
+  --font-body: "Inter Variable", Inter, Arial, sans-serif;
+  --font-label: "Inter Variable", Inter, Arial, sans-serif;
+  --font-mono: "Fira Code Variable", "Fira Code", monospace;
 }
 
 @utility rounded {
-  border-radius: 8px;
+  border-radius: 10px;
 }
-
 @utility duration-state-change {
-  transition-duration: 120ms;
+  transition-duration: 140ms;
 }
-
 @utility duration-surface-enter {
-  transition-duration: 240ms;
+  transition-duration: 220ms;
 }
-
 @utility duration-surface-exit {
   transition-duration: 160ms;
 }
-
-:root {
-  --background: #f7f8fa;
-  --foreground: #172033;
-  --font-plus-jakarta-sans: "Plus Jakarta Sans Variable", sans-serif;
-  --font-fira-code: "Fira Code Variable", monospace;
-}
-
 @utility p-* {
   padding: --value(--spacing-stitch-*);
 }
-
 @utility px-* {
   padding-inline: --value(--spacing-stitch-*);
 }
-
 @utility py-* {
   padding-block: --value(--spacing-stitch-*);
 }
-
 @utility pt-* {
   padding-top: --value(--spacing-stitch-*);
 }
-
 @utility pb-* {
   padding-bottom: --value(--spacing-stitch-*);
 }
-
 @utility pl-* {
   padding-left: --value(--spacing-stitch-*);
 }
-
 @utility pr-* {
   padding-right: --value(--spacing-stitch-*);
 }
-
 @utility m-* {
   margin: --value(--spacing-stitch-*);
 }
-
 @utility mx-* {
   margin-inline: --value(--spacing-stitch-*);
 }
-
 @utility my-* {
   margin-block: --value(--spacing-stitch-*);
 }
-
 @utility mt-* {
   margin-top: --value(--spacing-stitch-*);
 }
-
 @utility mb-* {
   margin-bottom: --value(--spacing-stitch-*);
 }
-
 @utility ml-* {
   margin-left: --value(--spacing-stitch-*);
 }
-
 @utility mr-* {
   margin-right: --value(--spacing-stitch-*);
 }
-
 @utility gap-* {
   gap: --value(--spacing-stitch-*);
 }
-
 @utility gap-x-* {
   column-gap: --value(--spacing-stitch-*);
 }
-
 @utility gap-y-* {
   row-gap: --value(--spacing-stitch-*);
 }
 
-body {
-  @apply min-h-screen bg-background text-on-background font-body antialiased;
-  font-feature-settings: "ss01" on;
+@utility page-frame {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: clamp(12px, 3.1vw, 40px);
+  padding-block: clamp(24px, 3.6vw, 48px);
 }
 
+@utility content-frame {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: clamp(12px, 3.1vw, 40px);
+}
+
+/* Keep storefront and standard page content aligned with the header wordmark. */
+@media (min-width: 1024px) {
+  .content-frame,
+  .page-frame {
+    padding-inline: 12px;
+  }
+}
+
+@utility page-flow {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3vw, 40px);
+}
+
+@utility checkout-frame {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 40px) 48px;
+}
+
+@utility checkout-confirmation-frame {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 40px);
+}
+
+@utility admin-frame {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: clamp(12px, 2vw, 28px);
+}
+
+:root {
+  --background: #f6f6f6;
+  --foreground: #202533;
+  --font-inter: "Inter Variable", Inter, Arial, sans-serif;
+  --font-fira-code: "Fira Code Variable", "Fira Code", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply min-h-screen bg-white text-on-background font-body antialiased;
+  font-feature-settings: "ss01" on;
+}
 * {
   -webkit-tap-highlight-color: transparent;
 }
-
 ::selection {
-  background: #dce7fb;
-  color: #101b2d;
+  background: #e9e9eb;
+  color: #202533;
 }
-
 :focus-visible {
-  outline: 3px solid #6d91dc;
-  outline-offset: 2px;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+input,
+select,
+textarea {
+  accent-color: var(--color-primary);
+}
+img {
+  color: var(--color-on-surface-variant);
 }
 
+.catalog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 380px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-gutter {
+    padding-inline: 12px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -264,8 +318,4 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-button:not(:disabled) {
-  cursor: pointer;
 }

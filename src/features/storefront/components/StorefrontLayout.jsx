@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import StorefrontHeader from "./StorefrontHeader";
+import StorefrontChrome from "./StorefrontChrome";
 import StorefrontFooter from "./StorefrontFooter";
 
 export default function StorefrontLayout({ children }) {
@@ -16,7 +16,7 @@ export default function StorefrontLayout({ children }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <StorefrontHeader />
+      <StorefrontChrome />
 
       <div className="flex-1">{children}</div>
 

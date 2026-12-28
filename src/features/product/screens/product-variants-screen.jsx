@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { ArrowLeft, Plus, Layers, Package, CheckCircle } from "lucide-react";
+import { Plus, Layers, Package, CheckCircle } from "lucide-react";
 
 import { useProduct } from "../hooks/use-products";
 
@@ -16,6 +16,7 @@ import {
 
 import VariantForm from "../components/variant-form";
 import VariantTable from "../components/variant-table";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function ProductVariantsScreen({ productId }) {
   const [showForm, setShowForm] = useState(false);
@@ -166,27 +167,12 @@ export default function ProductVariantsScreen({ productId }) {
   }
 
   return (
-    <div className="space-y-6">
-      <Link
-        href="/admin/products"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"
-      >
-        <ArrowLeft size={16} />
-        Back to Products
-      </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Product Variants
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage variants for {product.name}
-          </p>
-        </div>
-
-        <button
+    <div className="flex flex-col gap-lg">
+      <PageHeading
+        eyebrow={`Admin / Catalog / ${product.name}`}
+        title="Product Variants"
+        description={`Manage variants for ${product.name}`}
+        action={<button
           type="button"
           onClick={handleCreate}
           disabled={isArchived || isPending || showForm}
@@ -194,8 +180,8 @@ export default function ProductVariantsScreen({ productId }) {
         >
           <Plus size={18} />
           Add Variant
-        </button>
-      </div>
+        </button>}
+      />
 
       {isArchived && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">

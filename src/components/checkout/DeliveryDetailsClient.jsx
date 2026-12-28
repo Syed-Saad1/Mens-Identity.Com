@@ -232,10 +232,10 @@ function DeliveryContent({ userId, initialAddressId }) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <CheckoutHeader step={1} total={cart.summary.total} />
 
-      <main className="max-w-7xl w-full mx-auto px-4 lg:px-8 py-4 lg:py-8 pb-12">
+      <main className="checkout-frame">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
           <section className="lg:col-span-8 flex flex-col gap-4 lg:gap-6">
             <div className="hidden lg:block">

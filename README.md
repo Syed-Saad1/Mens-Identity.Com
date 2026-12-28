@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Product
 
-## Getting Started
+Product is an existing Pakistan-focused e-commerce application entering a men's clothing brand transformation under the confirmed name **Men’s Identity**. The approved logo/wordmark is still pending; the currently accessible Figma community kit carries different sample branding.
 
-First, run the development server:
+The application already supports dynamic categories and products, product variants and inventory, customer and admin workflows, PKR checkout, Rs. 360 flat shipping, Stripe, and Cash on Delivery. Preserve the current subtotal/discount/shipping calculation and do not add the kit's sample tax or free-shipping terms. UI work must preserve these contracts and must not replace live catalog data with hardcoded records.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Project guidance
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- [Project overview](docs/ai/PROJECT_OVERVIEW.md)
+- [Design system and Figma evidence](docs/ai/DESIGN_SYSTEM.md)
+- [Frontend architecture](docs/ai/FRONTEND.md)
+- [Figma reference and coverage](docs/ai/FIGMA_REFERENCE.md)
+- [Transformation roadmap](docs/ai/TRANSFORMATION_ROADMAP.md)
+- [Repository agent instructions](AGENTS.md)
+- [Anti-generic UI design skill](ai/skills/anti-generic-ui-design/SKILL.md)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Local development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Use the repository's installed dependencies and npm scripts in `package.json`. `npm run dev` starts the Next.js development server. Do not deploy or change environment configuration as part of frontend design work.

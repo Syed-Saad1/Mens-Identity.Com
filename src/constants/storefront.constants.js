@@ -1,22 +1,4 @@
 export const PRODUCT_PAGE_SIZE = 6;
-export const STOREFRONT_FOOTER_MOBILE = [
-  {
-    label: "Track Order",
-    href: "/orders",
-  },
-  {
-    label: "FAQs",
-    href: "/contact#faq",
-  },
-  {
-    label: "Shipping Policy",
-    href: "/contact#shipping",
-  },
-  {
-    label: "Returns",
-    href: "/contact#returns",
-  },
-];
 export const PRODUCT_SEARCH_DELAY = 400;
 export const STOREFRONT_NAVIGATION = [
   {
@@ -24,38 +6,38 @@ export const STOREFRONT_NAVIGATION = [
     href: "/products",
   },
   {
-    label: "Electronics",
+    label: "Categories",
     href: "/#categories",
   },
   {
-    label: "Home & Kitchen",
-    href: "/#categories",
+    label: "New Arrivals",
+    href: "/#new-arrivals",
   },
   {
-    label: "Deals",
+    label: "Sale",
     href: "/#discounted",
   },
   {
     label: "About",
     href: "/about",
   },
+  {
+    label: "Contact",
+    href: "/contact",
+  },
 ];
 export const STOREFRONT_FOOTER_SHOP = [
   {
-    label: "Audio & Earbuds",
-    href: "/products?search=earbuds",
+    label: "Shop All",
+    href: "/products",
   },
   {
-    label: "Power & Charging",
-    href: "/products?search=charger",
+    label: "New Arrivals",
+    href: "/products?sort=newest",
   },
   {
-    label: "Home & Kitchen",
-    href: "/#categories",
-  },
-  {
-    label: "Discounted Picks",
-    href: "/#discounted",
+    label: "Sale",
+    href: "/products?discounted=true&sort=discount",
   },
 ];
 

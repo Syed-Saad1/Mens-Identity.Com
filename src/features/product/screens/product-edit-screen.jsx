@@ -9,6 +9,7 @@ import { useProduct, useUpdateProduct } from "../hooks/use-products";
 
 import ProductForm from "../components/product-form";
 import { useCategories } from "@/features/category/hooks/use-category";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function ProductEditScreen({ productId }) {
   const router = useRouter();
@@ -89,20 +90,14 @@ export default function ProductEditScreen({ productId }) {
   }
 
   return (
-    <section className="space-y-6">
-      <Link
+    <section className="flex flex-col gap-6">
+      <PageHeading eyebrow="Admin / Catalog" title="Edit Product" description={`Update ${product.name}`} action={<Link
         href="/admin/products"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low"
       >
         <ArrowLeft size={16} />
         Back to Products
-      </Link>
-
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Edit Product</h1>
-
-        <p className="mt-1 text-sm text-slate-500">Update {product.name}</p>
-      </div>
+      </Link>} />
 
       <ProductForm
         key={product.id}

@@ -7,6 +7,9 @@ import { CategoryForm } from "../components/category-form";
 import { CategorySkeleton } from "../components/category-skeleton";
 
 import { useCategory, useUpdateCategory } from "../hooks/use-category";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function EditCategoryScreen({ id }) {
   const router = useRouter();
@@ -61,14 +64,8 @@ export default function EditCategoryScreen({ id }) {
   }
 
   return (
-    <section className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Edit Category</h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Update your category information.
-        </p>
-      </div>
+    <section className="flex flex-col gap-6">
+      <PageHeading eyebrow="Admin / Catalog" title="Edit Category" description="Update your category information." action={<Link href="/admin/categories" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low"><ArrowLeft size={16} />Back to Categories</Link>} />
 
       <CategoryForm
         key={category.id}

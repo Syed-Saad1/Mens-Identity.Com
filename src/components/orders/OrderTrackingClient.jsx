@@ -67,7 +67,7 @@ function TrackingContent({ userId, orderId }) {
   const payment = order.payments?.[0];
 
   return (
-    <div className="min-h-screen bg-background text-[#111827]">
+    <div className="min-h-dvh bg-background text-on-background">
       <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
         <Link href={`/orders/${orderId}`} aria-label="Back to order details">
           <ArrowLeft size={20} />
@@ -87,7 +87,7 @@ function TrackingContent({ userId, orderId }) {
         </button>
       </header>
 
-      <main className="max-w-7xl mx-auto w-full px-4 lg:px-8 py-4 lg:py-8 flex flex-col gap-4 lg:gap-6">
+      <main className="page-frame page-flow">
         <nav
           aria-label="Breadcrumb"
           className="hidden lg:flex items-center gap-2 text-sm text-slate-500"

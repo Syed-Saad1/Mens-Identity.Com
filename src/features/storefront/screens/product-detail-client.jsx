@@ -22,6 +22,7 @@ export default function ProductDetailClient({ slug }) {
     <ProductDetailScreen
       slug={slug}
       userId={userId}
+      userRole={user?.role ?? null}
       isAuthLoading={isPending}
     />
   );

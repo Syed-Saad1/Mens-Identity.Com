@@ -1,4 +1,4 @@
-import { ShoppingCart, Zap, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 export default function ProductPurchaseActions({
   disabled,
@@ -9,37 +9,24 @@ export default function ProductPurchaseActions({
   const isPending = Boolean(pendingAction);
 
   return (
-    <div className="grid grid-cols-2 gap-sm pt-xs lg:gap-md lg:pt-0">
-      {                 }
+    <div className="flex flex-col gap-2">
       <button
         type="button"
         disabled={disabled || isPending}
         onClick={onAddToCart}
-        className="inline-flex min-h-11 items-center justify-center gap-sm rounded bg-primary px-sm font-label text-label-md text-on-primary transition-colors hover:bg-on-surface disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-[48px] lg:px-lg lg:text-label-lg"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-medium text-on-primary transition-colors hover:bg-on-surface disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pendingAction === "cart" ? (
-          <LoaderCircle size={18} className="animate-spin" />
-        ) : (
-          <ShoppingCart size={20} className="hidden lg:block" />
-        )}
-
-        {pendingAction === "cart" ? "Adding..." : "Add to Cart"}
+        {pendingAction === "cart" && <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />}
+        {pendingAction === "cart" ? "Adding..." : "Add to cart"}
       </button>
-
-      {             }
       <button
         type="button"
         disabled={disabled || isPending}
         onClick={onBuyNow}
-        className="inline-flex min-h-11 items-center justify-center gap-sm rounded bg-accent px-sm font-label text-label-md text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-[48px] lg:px-lg lg:text-label-lg"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-sm border border-outline-variant px-6 text-sm font-medium text-on-surface hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pendingAction === "buy" ? (
-          <LoaderCircle size={18} className="animate-spin" />
-        ) : (
-          <Zap size={20} className="hidden lg:block" />
-        )}
-
-        {pendingAction === "buy" ? "Processing..." : "Buy Now"}
+        {pendingAction === "buy" && <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />}
+        {pendingAction === "buy" ? "Processing..." : "Buy now"}
       </button>
     </div>
   );

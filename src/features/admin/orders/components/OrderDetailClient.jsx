@@ -9,6 +9,7 @@ import { useIsMutating } from "@tanstack/react-query";
 
 import OrderTrackingForm from "./OrderTrackingForm";
 import OrderCancellation from "./OrderCancellation";
+import PageHeading from "@/components/layout/PageHeading";
 import OrderCodCollection from "./OrderCodCollection";
 import OrderStatusHistory from "./OrderStatusHistory";
 import OrderStatusBadge from "./OrderStatusBadge";
@@ -88,39 +89,16 @@ function OrderDetailContent({ adminId, orderId }) {
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
-      <header
-        className="bg-surface border-b border-outline-variant
-          px-md lg:px-xl py-md flex flex-wrap
-          items-center justify-between gap-md"
-      >
-        <div className="min-w-0">
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Admin / Orders / #{order.orderNumber}
-          </p>
+      <PageHeading
+        eyebrow={`Admin / Orders / #${order.orderNumber}`}
+        title={<span className="break-all">Order #{order.orderNumber}</span>}
+        description={<span className="flex flex-wrap gap-2 pt-2"><OrderStatusBadge status={order.status} /><OrderPaymentBadge payment={payment} /></span>}
+        action={<Link href="/admin/orders" className={backButtonClassName}>Back to Orders</Link>}
+      />
 
-          <div className="flex items-center gap-sm flex-wrap">
-            <h1
-              className="font-headline text-headline-md
-                text-on-surface tabular-nums break-all"
-            >
-              Order #{order.orderNumber}
-            </h1>
-
-            <OrderStatusBadge status={order.status} />
-
-            <OrderPaymentBadge payment={payment} />
-          </div>
-        </div>
-
-        <Link href="/admin/orders" className={backButtonClassName}>
-          Back to Orders
-        </Link>
-      </header>
-
-      <main
+      <div
         aria-busy={isFetching || isActionPending}
-        className="flex-1 p-md lg:p-xl grid grid-cols-1
-    lg:grid-cols-[1.5fr_1fr] gap-lg items-start"
+        className="mt-lg grid grid-cols-1 items-start gap-lg lg:grid-cols-[1.5fr_1fr]"
       >
         <div className="flex flex-col gap-lg min-w-0">
           <OrderFulfillment
@@ -157,7 +135,7 @@ function OrderDetailContent({ adminId, orderId }) {
             disabled={isActionPending}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

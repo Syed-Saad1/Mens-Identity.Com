@@ -6,6 +6,7 @@ import { ArrowLeft, LoaderCircle, RefreshCw } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useAdminPayment } from "@/hooks/use-admin-payments";
+import PageHeading from "@/components/layout/PageHeading";
 
 import PaymentInformation from "./PaymentInformation";
 import PaymentOrderInformation from "./PaymentOrderInformation";
@@ -69,19 +70,10 @@ function PaymentDetailContent({ adminId, paymentId }) {
 
   return (
     <div className="min-w-0">
-      {}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 lg:px-8">
-        <div>
-          <p className="text-xs font-semibold text-slate-500">
-            Admin / Payments / {payment.order?.orderNumber ?? payment.id}
-          </p>
-
-          <h1 className="mt-1 text-2xl font-semibold text-primary">
-            Payment Details
-          </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeading
+        eyebrow={`Admin / Payments / ${payment.order?.orderNumber ?? payment.id}`}
+        title="Payment Details"
+        action={<>
           <button
             type="button"
             disabled={isFetching}
@@ -101,11 +93,10 @@ function PaymentDetailContent({ adminId, paymentId }) {
             <ArrowLeft className="size-4" />
             Back to Payments
           </Link>
-        </div>
-      </header>
+        </>}
+      />
 
-      {}
-      <main className="space-y-6 p-4 lg:p-8">
+      <div className="mt-lg flex flex-col gap-lg">
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
           <PaymentInformation payment={payment} />
 
@@ -115,7 +106,7 @@ function PaymentDetailContent({ adminId, paymentId }) {
         {payment.method === "STRIPE" && (
           <PaymentAttempts attempts={payment.attempts ?? []} />
         )}
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import HomeScreen from "@/features/storefront/screens/home-screen";
 
 export const metadata = {
-  title: "Product | Online Shopping Pakistan",
+  title: "Men’s Identity | Men’s Clothing in Pakistan",
   description:
-    "Shop curated electronics, workspace gear and home essentials in Pakistan.",
+    "Explore men’s clothing and everyday style at Men’s Identity. Shop online in Pakistan with Stripe or Cash on Delivery.",
 };
 
 export default function HomePage() {

@@ -32,7 +32,7 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={isPending}
-      className="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface px-4 py-2 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-outline bg-surface px-6 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
     >
       {isPending ? (
         <LoaderCircle size={18} className="animate-spin" />

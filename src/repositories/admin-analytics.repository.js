@@ -249,34 +249,4 @@ export const adminAnalyticsRepository = {
       },
     });
   },
-  findVariantProductsByIds: async (variantIds) => {
-    if (!variantIds.length) return [];
-
-    return prisma.productVariant.findMany({
-      where: {
-        id: {
-          in: variantIds,
-        },
-      },
-
-      select: {
-        id: true,
-        productId: true,
-
-        product: {
-          select: {
-            id: true,
-            name: true,
-
-            category: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    });
-  },
 };

@@ -9,12 +9,11 @@ import {
   ChartNoAxesColumn,
   ShoppingCart,
   CreditCard,
-  Warehouse,
   Layers,
-  Tags,
   Users,
-  History,
+  Star,
 } from "lucide-react";
+import BrandMark from "@/components/layout/BrandMark";
 
 const ADMIN_NAVIGATION = [
   {
@@ -59,26 +58,23 @@ const ADMIN_NAVIGATION = [
     icon: Users,
     enabled: true,
   },
+  {
+    label: "Reviews",
+    href: "/admin/reviews",
+    icon: Star,
+    enabled: true,
+  },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-outline-variant bg-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0">
+    <aside className="flex w-full shrink-0 flex-col border-b border-outline-variant bg-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:border-r lg:border-b-0 lg:border-[#253745] lg:bg-[#11212d]">
       {}
-      <div className="hidden items-center gap-3 border-b border-outline-variant px-6 py-5 lg:flex">
-        <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-white">
-          <Package className="size-5" />
-        </div>
-
-        <div>
-          <h2 className="text-xl font-semibold text-on-surface">Product</h2>
-
-          <p className="text-xs font-semibold text-on-surface-variant">
-            Admin Console
-          </p>
-        </div>
+      <div className="hidden flex-col gap-1 border-b border-outline-variant px-6 py-5 lg:flex lg:border-[#253745]">
+        <BrandMark inverse />
+        <p className="pl-[46px] text-xs font-semibold text-[#ccd0cf]">Operations workspace</p>
       </div>
 
       {}
@@ -118,8 +114,8 @@ export default function AdminSidebar() {
               aria-current={isActive ? "page" : undefined}
               className={`${baseClass} ${
                 isActive
-                  ? "bg-primary text-white"
-                  : "text-on-surface-variant hover:bg-background hover:text-on-surface"
+                  ? "bg-primary text-white lg:bg-white lg:text-primary"
+                  : "text-on-surface-variant hover:bg-background hover:text-on-surface lg:text-[#ccd0cf] lg:hover:bg-[#253745] lg:hover:text-white"
               }`}
             >
               <Icon className="size-4.5" />

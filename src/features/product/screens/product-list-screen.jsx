@@ -7,6 +7,7 @@ import ProductFilters from "../components/product-filters";
 import ProductTable from "../components/product-table";
 import ProductPagination from "../components/product-pagination";
 import { useCategories } from "@/features/category/hooks/use-category";
+import PageHeading from "@/components/layout/PageHeading";
 
 export default function ProductListScreen() {
   const [search, setSearch] = useState("");
@@ -52,29 +53,17 @@ export default function ProductListScreen() {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Products
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your product catalog and inventory.
-          </p>
-        </div>
-
-        <Link
+    <section className="flex flex-col gap-6">
+      <PageHeading eyebrow="Admin / Catalog" title="Products" description="Manage your product catalog and inventory." action={<Link
           href="/admin/products/create"
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-accent"
         >
           <Plus size={18} />
           Add Product
-        </Link>
-      </div>
+        </Link>} />
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="space-y-4 p-4">
+      <div className="overflow-hidden rounded-lg border border-outline-variant bg-white">
+        <div className="space-y-4 p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">All Products</h2>
 
