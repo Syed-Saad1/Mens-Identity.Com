@@ -1,10 +1,32 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Truck, CreditCard, ShieldCheck } from "lucide-react";
 import { AuthBackLink } from "@/features/auth/components/auth-back-link";
 import BrandMark from "@/components/layout/BrandMark";
 import { Suspense } from "react";
+import StorefrontChrome from "@/features/storefront/components/StorefrontChrome";
+import StorefrontFooter from "@/features/storefront/components/StorefrontFooter";
 
-export default async function AuthLayout({ children }) {
+export default function AuthLayout({ children }) {
+  const pathname = usePathname();
+
+  if (
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
+  ) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-surface text-on-surface">
+        <StorefrontChrome />
+        <div className="flex flex-1 flex-col">{children}</div>
+        <StorefrontFooter showNewsletter={false} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-dvh bg-background text-on-surface lg:grid lg:grid-cols-[minmax(320px,0.85fr)_1.15fr]">
       <aside className="relative flex min-h-40 flex-col justify-between overflow-hidden bg-[#11212d] p-5 text-white sm:p-8 lg:min-h-dvh lg:p-12 xl:p-16">

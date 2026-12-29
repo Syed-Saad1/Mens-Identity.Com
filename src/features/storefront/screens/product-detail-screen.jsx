@@ -22,6 +22,7 @@ import ProductPurchaseActions from "../components/product-purchase-actions";
 import ProductDeliveryInfo from "../components/product-delivery-info";
 import ProductDetailSkeleton from "../components/product-detail-skeleton";
 import RelatedProducts from "../components/related-products";
+import WishlistButton from "@/features/wishlist/components/wishlist-button";
 
 export default function ProductDetailScreen({ slug, userId, userRole, isAuthLoading }) {
   const productQuery = usePublicProduct(slug);
@@ -200,7 +201,10 @@ function ProductDetailContent({ product, userId, userRole, isAuthLoading }) {
 
           <div className="flex min-w-0 flex-col items-start gap-6">
             <div className="flex flex-col items-start gap-3">
-              <h1 className="font-headline text-2xl font-bold text-on-surface">{product.name}</h1>
+              <div className="flex w-full items-start justify-between gap-4">
+                <h1 className="font-headline text-2xl font-bold text-on-surface">{product.name}</h1>
+                <WishlistButton product={product} variant={selectedVariant} />
+              </div>
               <span className={`rounded-full border px-4 py-0.5 text-xs font-medium ${stock > 0 ? "border-outline-variant text-on-surface" : "border-outline-variant text-on-surface-variant"}`}>
                 {stock > 0 ? "In stock" : "Out of stock"}
               </span>

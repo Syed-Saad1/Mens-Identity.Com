@@ -1,9 +1,9 @@
 import AboutScreen from "@/features/storefront/screens/about-screen";
 
 export const metadata = {
-  title: "About Us",
+  title: "About Men’s Identity",
   description:
-    "Learn about Product Pakistan, our curated products, flexible payments, and nationwide delivery.",
+    "Learn how Men’s Identity helps you browse men’s clothing, review product details, and place an order online.",
 };
 
 export default function AboutPage() {

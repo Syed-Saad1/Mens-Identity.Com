@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/utils/get-error-message";
 import { useLogout } from "@/features/auth/hooks/use-auth";
 
-export function LogoutButton() {
+export function LogoutButton({
+  className = "inline-flex min-h-11 items-center justify-center  rounded-sm border border-outline bg-surface px-6 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text",
+}) {
   const router = useRouter();
 
   const { mutate, isPending } = useLogout();
@@ -32,12 +34,12 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={isPending}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-outline bg-surface px-6 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
+      className={className}
     >
       {isPending ? (
-        <LoaderCircle size={18} className="animate-spin" />
+        <LoaderCircle size={16} className="animate-spin" />
       ) : (
-        <LogOut size={18} />
+        <LogOut size={16} />
       )}
 
       {isPending ? "Signing out..." : "Sign Out"}

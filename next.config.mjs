@@ -1,4 +1,12 @@
+import { getDevelopmentOrigins } from "./src/config/development-origins.mjs";
+
+const developmentOrigins = getDevelopmentOrigins(
+  process.env.DEV_ALLOWED_ORIGINS,
+  process.env.NODE_ENV,
+);
+
 const nextConfig = {
+  allowedDevOrigins: developmentOrigins.map((origin) => new URL(origin).hostname),
   experimental: {
     agentFeedback: true,
   },

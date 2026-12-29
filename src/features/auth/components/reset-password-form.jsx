@@ -13,8 +13,6 @@ import { useCountdown } from "../hooks/use-countdown";
 
 import { resetPasswordFormSchema } from "@/features/schemas/auth.schema";
 
-import { AuthCard } from "./auth-card";
-
 import { FormInput } from "@/components/ui/form-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getErrorMessage } from "@/utils/get-error-message";
@@ -107,27 +105,21 @@ export function ResetPasswordForm({ returnTo }) {
 
   if (!isReady) {
     return (
-      <AuthCard title="Reset your password">
-        <p className="text-sm text-on-surface-variant">
+      <section aria-label="Reset your password" className="w-full max-w-80">
+        <p role="status" className="text-sm text-on-surface-variant">
           Loading recovery form...
         </p>
-      </AuthCard>
+      </section>
     );
   }
 
   return (
-    <AuthCard
-      title="Reset your password"
-      description={
-        <>
-          Enter the 6-digit recovery OTP sent to{" "}
-          <span className="break-all font-semibold text-on-surface">
-            {email}
-          </span>{" "}
-          and choose a new password.
-        </>
-      }
-    >
+    <section aria-label="Reset your password" className="w-full max-w-80">
+      <p className="mb-5 text-sm leading-6 text-on-surface-variant">
+        Enter the six-digit code sent to{" "}
+        <span className="break-all font-semibold text-on-surface">{email}</span>{" "}
+        and choose a new password.
+      </p>
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-4"
@@ -140,7 +132,7 @@ export function ResetPasswordForm({ returnTo }) {
           control={control}
           render={({ field }) => (
             <FormInput
-              label="Recovery OTP (6 Digits)"
+              label="Recovery code"
               type="text"
               placeholder="000000"
               inputMode="numeric"
@@ -159,7 +151,7 @@ export function ResetPasswordForm({ returnTo }) {
         />
 
         <FormInput
-          label="New Password"
+          label="New password"
           type="password"
           placeholder="Enter new password"
           autoComplete="new-password"
@@ -170,7 +162,7 @@ export function ResetPasswordForm({ returnTo }) {
         />
 
         <FormInput
-          label="Confirm New Password"
+          label="Confirm password"
           type="password"
           placeholder="Confirm new password"
           autoComplete="new-password"
@@ -185,19 +177,19 @@ export function ResetPasswordForm({ returnTo }) {
             disabled={resendMutation.isPending}
             loadingText="Resetting password..."
           >
-            Reset Password
+            Reset password
           </SubmitButton>
         </div>
       </form>
 
-      <div className="flex flex-col gap-3 border-t border-outline-variant pt-4 text-center">
-        <p className="text-xs text-on-surface-variant">
+      <div className="mt-5 flex flex-col gap-3 text-center">
+        <p className="text-xs leading-5 text-on-surface-variant">
           Didn&apos;t receive the recovery code?{" "}
           <button
             type="button"
             onClick={handleResend}
             disabled={isRunning || isBusy}
-            className="font-semibold text-on-accent-container hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            className="font-semibold text-on-surface hover:underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             {resendMutation.isPending
               ? "Sending..."
@@ -209,11 +201,11 @@ export function ResetPasswordForm({ returnTo }) {
 
         <Link
           href={buildAuthUrl("/forgot-password", returnTo)}
-          className="text-xs font-semibold text-on-surface-variant hover:text-primary hover:underline"
+          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:underline"
         >
           Change email address
         </Link>
       </div>
-    </AuthCard>
+    </section>
   );
 }

@@ -60,7 +60,7 @@ export default function ProductListingScreen({ initialFilters }) {
           aria-expanded={mobileFiltersOpen}
           aria-controls="product-filters"
           onClick={() => setMobileFiltersOpen((open) => !open)}
-          className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-outline bg-accent px-4 text-sm font-semibold text-primary lg:hidden"
+          className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-outline  px-4 text-sm font-semibold text-primary lg:hidden"
         >
           {mobileFiltersOpen ? (
             <X size={17} />

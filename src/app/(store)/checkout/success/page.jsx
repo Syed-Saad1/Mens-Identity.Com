@@ -1,7 +1,7 @@
 import OrderConfirmationClient from "@/components/checkout/OrderConfirmationClient";
 
 export const metadata = {
-  title: "Order Confirmed | Product",
+  title: "Order Status | Men’s Identity",
 };
 
 export default async function OrderSuccessPage({ searchParams }) {

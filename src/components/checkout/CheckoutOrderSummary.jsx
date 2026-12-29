@@ -1,22 +1,16 @@
-import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ImageOff } from "lucide-react";
 
-function formatPrice(amount) {
-  return `Rs. ${Number(amount ?? 0).toLocaleString("en-PK")}`;
-}
+import { formatPrice } from "@/features/storefront/utils/storefront.utils";
 
 function SummaryRow({ label, amount, discount = false }) {
   return (
-    <div className="flex items-center justify-between gap-3 text-sm">
-      <span className="text-slate-500">{label}</span>
-
-      <span
-        className={`font-semibold tabular-nums ${
-          discount ? "text-green-700" : ""
-        }`}
-      >
-        {discount && "- "}
-        {formatPrice(amount)}
-      </span>
+    <div className="flex items-center justify-between gap-3">
+      <dt className="text-on-surface-variant">{label}</dt>
+      <dd className={`text-right font-medium tabular-nums ${discount ? "text-success" : ""}`}>
+        {discount && "− "}{formatPrice(amount)}
+      </dd>
     </div>
   );
 }
@@ -24,87 +18,57 @@ function SummaryRow({ label, amount, discount = false }) {
 export default function CheckoutOrderSummary({ cart, isPending, disabled }) {
   const items = cart?.items ?? [];
   const summary = cart?.summary ?? {};
-
   const subtotal = summary.subtotal ?? 0;
-  const shipping = summary.shippingCharge ?? 0;
-  const total = summary.total ?? 0;
-
-  const originalSubtotal = items.reduce(
-    (sum, item) => sum + item.variant.price * item.quantity,
-    0,
-  );
-
-  const discountAmount = originalSubtotal - subtotal;
+  const originalSubtotal = items
+    .filter((item) => item.isAvailable)
+    .reduce((sum, item) => sum + (item.variant?.price ?? 0) * item.quantity, 0);
+  const discount = Math.max(0, originalSubtotal - subtotal);
 
   return (
-    <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-4">
-      <h2 className="hidden lg:block text-xl font-semibold border-b border-slate-200 pb-4">
-        Order Summary ({items.length})
-      </h2>
+    <aside aria-labelledby="checkout-order-title" className="min-w-0 border-t border-outline-variant pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+      <h2 id="checkout-order-title" className="text-base font-semibold">Your Order</h2>
 
-      <div className="hidden lg:flex flex-col gap-3 border-b border-slate-200 pb-4">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center justify-between gap-3"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">
-                {item.product.name}
-              </p>
-
-              <p className="text-sm text-slate-500">
-                {[item.variant.color, item.variant.size, `Qty ${item.quantity}`]
-                  .filter(Boolean)
-                  .join(" • ")}
-              </p>
-            </div>
-
-            <span className="text-sm font-medium shrink-0 tabular-nums">
-              {formatPrice(item.totalPrice)}
-            </span>
-          </div>
-        ))}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <ul aria-label="Order items" className="flex flex-wrap items-center gap-2">
+          {items.slice(0, 3).map((item) => (
+            <li key={item.id} className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-surface-container-low" title={`${item.product?.name ?? "Product"} · Qty ${item.quantity}`}>
+              {item.product?.image ? (
+                <Image src={item.product.image} alt="" width={24} height={32} className="h-8 w-6 object-contain" />
+              ) : (
+                <ImageOff size={18} aria-hidden="true" className="text-text-muted" />
+              )}
+              <span className="sr-only">{item.product?.name ?? "Product"}, quantity {item.quantity}</span>
+            </li>
+          ))}
+          {items.length > 3 && <li className="text-sm text-on-surface-variant">+{items.length - 3} more</li>}
+        </ul>
+        <Link href="/cart" className="inline-flex min-h-11 items-center justify-center rounded-sm border border-input-border px-4 text-sm font-medium hover:bg-surface-container-low focus-visible:outline-focus">
+          Edit Cart
+        </Link>
       </div>
 
-      <div className="hidden lg:flex flex-col gap-3">
-        <SummaryRow label="Subtotal" amount={originalSubtotal} />
-
-        <SummaryRow
-          label="Product Discounts"
-          amount={discountAmount}
-          discount
-        />
-
-        <SummaryRow label="Flat Shipping" amount={shipping} />
-      </div>
-
-      <div className="lg:hidden flex flex-col gap-3">
-        <SummaryRow
-          label={`Subtotal (${items.length} items)`}
-          amount={subtotal}
-        />
-
-        <SummaryRow label="Flat Shipping" amount={shipping} />
-      </div>
-
-      <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-        <span className="font-semibold text-lg">Total</span>
-
-        <span className="text-xl lg:text-2xl font-bold tabular-nums">
-          {formatPrice(total)}
-        </span>
-      </div>
+      <dl className="mt-8 flex flex-col gap-3 text-sm leading-6">
+        {discount > 0 && (
+          <>
+            <SummaryRow label="Original subtotal" amount={originalSubtotal} />
+            <SummaryRow label="Product discounts" amount={discount} discount />
+          </>
+        )}
+        <SummaryRow label="Subtotal" amount={subtotal} />
+        <SummaryRow label="Shipping (flat)" amount={summary.shippingCharge ?? 0} />
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-outline-variant pt-4 font-semibold">
+          <dt>Total</dt>
+          <dd className="tabular-nums">{formatPrice(summary.total ?? 0)}</dd>
+        </div>
+      </dl>
 
       <button
         type="submit"
         form="delivery-address-form"
         disabled={isPending || disabled}
-        className="lg:hidden w-full min-h-11 bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50"
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-primary px-6 py-3 text-sm font-medium text-on-primary hover:bg-on-surface focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isPending ? "Saving..." : "Continue to Payment"}
-
-        <ArrowRight size={18} />
+        {isPending ? "Saving…" : "Continue to Payment"}
       </button>
     </aside>
   );

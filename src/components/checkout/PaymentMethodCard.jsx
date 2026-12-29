@@ -18,8 +18,8 @@ export default function PaymentMethodCard({
 
   return (
     <div
-      className={`bg-white rounded-lg p-4 lg:p-6 flex flex-col gap-4 ${
-        selected ? "border-2 border-primary" : "border border-slate-200"
+      className={`flex flex-col gap-4 rounded-lg bg-white p-4 sm:p-5 lg:p-6 ${
+        selected ? "border-2 border-primary" : "border border-outline-variant"
       }`}
     >
       <label className="flex items-start gap-4 cursor-pointer">
@@ -49,8 +49,8 @@ export default function PaymentMethodCard({
             <span
               className={`px-2 py-1 rounded text-xs font-medium ${
                 isCOD
-                  ? "bg-slate-100 text-slate-700"
-                  : "bg-emerald-50 text-emerald-700"
+                  ? "bg-surface-container-low text-on-surface-variant"
+                  : "bg-success-container text-on-success-container"
               }`}
             >
               {isCOD ? "Pay at Doorstep" : "Secure Payment"}

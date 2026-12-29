@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Package } from "lucide-react";
 import { clearMatchingCheckoutAttempt } from "@/utils/checkout-attempt";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useOrder } from "@/hooks/use-orders";
+import { orderApi } from "@/api/order.api";
 
 import OrderConfirmationCard from "./OrderConfirmationCard";
 
@@ -89,28 +89,10 @@ function ConfirmationMessage({ children, href, onRetry }) {
   );
 }
 
-function ConfirmationHeader() {
-  return (
-    <header className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-2 lg:py-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="hidden lg:flex w-9 h-9 rounded-lg bg-primary text-white items-center justify-center">
-            <Package size={20} />
-          </div>
-
-          <span className="text-lg lg:text-xl font-semibold">Product</span>
-        </Link>
-
-        <Link href="/orders" className="text-xs font-semibold hover:underline">
-          My Orders
-        </Link>
-      </div>
-    </header>
-  );
-}
-
 function ConfirmationContent({ user, orderId }) {
   const [pollingExpired, setPollingExpired] = useState(false);
+  const [isSyncingPayment, setIsSyncingPayment] = useState(false);
+  const syncStartedRef = useRef(false);
 
   const {
     data: order,
@@ -144,6 +126,26 @@ function ConfirmationContent({ user, orderId }) {
     order?.status !== "CANCELLED" &&
     payment?.method === "STRIPE" &&
     payment?.status === "PENDING";
+
+  const synchronizePayment = useCallback(async () => {
+    setIsSyncingPayment(true);
+
+    try {
+      await orderApi.synchronizePayment(orderId);
+    } catch (error) {
+      // Stripe may still be processing. The regular order refresh remains active.
+    } finally {
+      await refetch();
+      setIsSyncingPayment(false);
+    }
+  }, [orderId, refetch]);
+
+  useEffect(() => {
+    if (!isVerifying || syncStartedRef.current) return;
+
+    syncStartedRef.current = true;
+    synchronizePayment();
+  }, [isVerifying, synchronizePayment]);
 
   useEffect(() => {
     if (!isVerifying || pollingExpired) return;
@@ -194,18 +196,17 @@ function ConfirmationContent({ user, orderId }) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-on-background">
-      <ConfirmationHeader />
-
-      <main className="checkout-confirmation-frame">
+    <div className="min-h-[60vh] bg-white text-on-background">
+      <main className="w-full">
         <OrderConfirmationCard
           order={order}
           user={user}
           isFetching={isFetching}
+          isSyncingPayment={isSyncingPayment}
           pollingExpired={pollingExpired}
           onRefresh={() => {
             setPollingExpired(false);
-            refetch();
+            synchronizePayment();
           }}
         />
       </main>

@@ -57,7 +57,7 @@ export function RegisterForm({ returnTo }) {
         noValidate
       >
         <FormInput
-          label="Full Name"
+          label="Name"
           placeholder="e.g. Hamza Tariq"
           autoComplete="name"
           registration={register("name")}
@@ -66,7 +66,7 @@ export function RegisterForm({ returnTo }) {
         />
 
         <FormInput
-          label="Email address"
+          label="Email"
           type="email"
           placeholder="you@example.pk"
           autoComplete="email"
@@ -96,20 +96,31 @@ export function RegisterForm({ returnTo }) {
           readOnly={isPending}
         />
 
+        <p className="text-xs font-medium leading-5 text-on-surface-variant">
+          By creating an account, you agree to our{" "}
+          <Link href="/contact#terms" className="underline underline-offset-2 hover:text-on-surface">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/contact#privacy" className="underline underline-offset-2 hover:text-on-surface">
+            Privacy Policy
+          </Link>.
+        </p>
+
         <div className="mt-1">
           <SubmitButton isPending={isPending} loadingText="Creating account...">
-            Create Account
+            Create account
           </SubmitButton>
         </div>
       </form>
 
-      <p className="border-t border-outline-variant pt-2 text-center text-sm text-on-surface-variant">
+      <p className="text-center text-sm text-on-surface-variant">
         Already have an account?{" "}
         <Link
           href={buildAuthUrl("/login", returnTo)}
           className="text-xs font-semibold text-on-surface hover:underline"
         >
-          Sign in
+          Log in
         </Link>
       </p>
     </div>

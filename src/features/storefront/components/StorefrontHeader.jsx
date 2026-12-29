@@ -60,7 +60,6 @@ function SearchForm({ className = "" }) {
 
 export default function StorefrontHeader({
   cartCount = 0,
-  onCartClick,
   accountHref = "/orders",
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,11 +93,6 @@ export default function StorefrontHeader({
       document.removeEventListener("keydown", handleEscape);
     };
   }, [categoriesOpen]);
-
-  function handleCartClick() {
-    closeMobileNavigation();
-    onCartClick?.();
-  }
 
   const cartContent = (
     <>
@@ -169,11 +163,17 @@ export default function StorefrontHeader({
                     Shop all
                   </Link>
                   {categoryQuery.isLoading ? (
-                    <p role="status" className="px-3 py-2.5 text-sm text-on-surface-variant">
+                    <p
+                      role="status"
+                      className="px-3 py-2.5 text-sm text-on-surface-variant"
+                    >
                       Loading categories…
                     </p>
                   ) : categoryQuery.isError ? (
-                    <p role="status" className="px-3 py-2.5 text-sm text-on-surface-variant">
+                    <p
+                      role="status"
+                      className="px-3 py-2.5 text-sm text-on-surface-variant"
+                    >
                       Categories are unavailable.
                     </p>
                   ) : categoryQuery.data?.length === 0 ? (
@@ -244,24 +244,14 @@ export default function StorefrontHeader({
                 <span className="sr-only">Account</span>
               </Link>
 
-              {onCartClick ? (
-                <button
-                  type="button"
-                  onClick={handleCartClick}
-                  aria-label={`Shopping cart with ${cartCount} items`}
-                  className="relative inline-flex size-11 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-focus"
-                >
-                  {cartContent}
-                </button>
-              ) : (
-                <Link
-                  href="/cart"
-                  aria-label={`Shopping cart with ${cartCount} items`}
-                  className="relative inline-flex size-11 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-focus"
-                >
-                  {cartContent}
-                </Link>
-              )}
+              <Link
+                href="/cart"
+                onClick={closeMobileNavigation}
+                aria-label={`Shopping cart with ${cartCount} items`}
+                className="relative inline-flex size-11 items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-low hover:text-primary focus-visible:outline-focus"
+              >
+                {cartContent}
+              </Link>
             </div>
           </div>
         </header>

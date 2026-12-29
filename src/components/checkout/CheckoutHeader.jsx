@@ -5,7 +5,6 @@ import {
   ShieldCheck,
   Check,
 } from "lucide-react";
-import BrandMark from "@/components/layout/BrandMark";
 
 const steps = ["Delivery Details", "Payment", "Review"];
 
@@ -27,8 +26,12 @@ export default function CheckoutHeader({
             {backLabel}
           </Link>
 
-          <Link href="/" className="flex min-h-11 items-center">
-            <BrandMark size="sm" />
+          <Link
+            href="/"
+            aria-label="Men’s Identity home"
+            className="flex min-h-11 items-center font-display text-lg font-bold tracking-[-0.04em] text-on-surface"
+          >
+            Men’s Identity
           </Link>
         </div>
 
@@ -67,7 +70,20 @@ export default function CheckoutHeader({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-4 py-2 lg:hidden">
+      <div className="flex flex-col gap-2 border-t border-outline-variant px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            aria-label="Men’s Identity home"
+            className="min-h-8 font-display text-base font-bold tracking-[-0.04em] text-on-surface"
+          >
+            Men’s Identity
+          </Link>
+          <span className="shrink-0 text-sm font-semibold tabular-nums">
+            Rs. {total.toLocaleString("en-PK")}
+          </span>
+        </div>
+
         <div className="flex items-center gap-3">
           <Link
             href={backHref}
@@ -84,9 +100,6 @@ export default function CheckoutHeader({
           </div>
         </div>
 
-        <span className="shrink-0 text-sm font-semibold tabular-nums">
-          Rs. {total.toLocaleString("en-PK")}
-        </span>
       </div>
     </header>
   );

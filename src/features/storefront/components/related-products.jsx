@@ -1,123 +1,93 @@
 "use client";
 
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 import { usePublicProducts } from "../hooks/use-storefront";
-
-import { getProductCardData, formatPrice } from "../utils/storefront.utils";
-import Image from "next/image";
+import { getProductCardData } from "../utils/storefront.utils";
+import ProductCard from "./product-card";
 
 export default function RelatedProducts({ product, onAddToCart, disabled }) {
-  const { data, isLoading, isError } = usePublicProducts({
-    limit: 5,
-  });
+  const { data, isLoading, isPlaceholderData, isError, refetch } =
+    usePublicProducts({ limit: 5 });
 
   const products = (data?.products ?? [])
     .filter((item) => item.id !== product.id)
     .slice(0, 4);
 
-  if (isLoading || isError || products.length === 0) {
-    return null;
-  }
+  const loading = isLoading || isPlaceholderData;
+
+  if (!loading && !isError && products.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-sm lg:gap-lg lg:border-t lg:border-outline-variant lg:pt-xl">
-      <div className="flex items-center justify-between">
-        <h2 className="font-headline text-headline-sm text-on-surface lg:text-headline-md">
-          Related Products
-        </h2>
-
-        <Link
-          href="/products"
-          className="hidden font-label text-label-lg text-on-surface hover:text-on-accent-container lg:inline"
+    <section
+      aria-labelledby="related-products-title"
+      className="flex min-w-0 flex-col py-8 lg:py-12"
+    >
+      <header className="px-2">
+        <h2
+          id="related-products-title"
+          className="font-headline text-2xl font-bold leading-8 text-on-surface"
         >
-          View Catalog
-        </Link>
-      </div>
+          You might also like
+        </h2>
+        <p className="mt-1 text-xs font-medium uppercase leading-6 tracking-wide text-text-muted">
+          Similar products
+        </p>
+      </header>
 
-      <div className="grid grid-cols-2 items-stretch gap-sm lg:grid-cols-4 lg:gap-lg">
-        {products.map((item, index) => {
-          const {
-            variant,
-            price,
-            originalPrice,
-            image,
-            discount,
-            isOutOfStock,
-          } = getProductCardData(item);
+      {loading ? (
+        <div
+          role="status"
+          className="mt-6 grid grid-cols-2 gap-x-3 lg:mt-10 lg:grid-cols-4 lg:gap-x-6"
+        >
+          <span className="sr-only">Loading similar products</span>
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} aria-hidden="true" className="px-2 py-4">
+              <div className="aspect-31/39 animate-pulse rounded-sm bg-surface-container-low motion-reduce:animate-none" />
+              <div className="mt-6 h-4 w-3/4 animate-pulse rounded-sm bg-surface-container-low motion-reduce:animate-none" />
+              <div className="mt-4 h-5 w-2/3 animate-pulse rounded-sm bg-surface-container-low motion-reduce:animate-none" />
+            </div>
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="mt-6 flex flex-wrap items-center gap-3 px-2 text-sm text-on-surface-variant">
+          <p>Similar products could not be loaded.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-sm font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid grid-cols-2 items-start gap-x-3 gap-y-4 sm:gap-x-4 lg:mt-10 lg:grid-cols-4 lg:gap-x-6">
+            {products.map((item) => {
+              const { variant, isOutOfStock } = getProductCardData(item);
 
-          return (
-            <article
-              key={item.id}
-              className={`h-full flex-col justify-between overflow-hidden rounded-md border border-outline-variant bg-surface ${
-                index >= 2 ? "hidden lg:flex" : "flex"
-              }`}
-            >
-              <Link
-                href={`/products/${item.slug}`}
-                className="relative block aspect-square overflow-hidden bg-surface-container-low"
-              >
-                {image ? (
-                  <Image
-                    height={300}
-                    width={300}
-                    src={image}
-                    alt={item.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <ImageOff size={32} />
-                  </div>
-                )}
-
-                {discount > 0 && (
-                  <span className="absolute left-sm top-sm hidden rounded-sm bg-accent-container px-sm py-xs font-label text-label-sm text-on-accent-container lg:inline">
-                    -{Math.min(discount, 99)}% OFF
-                  </span>
-                )}
-              </Link>
-
-              <div className="flex flex-1 flex-col gap-xs p-sm lg:p-md">
-                <p className="hidden text-label-sm text-on-surface-variant lg:block">
-                  {item.category?.name}
-                </p>
-
-                <Link href={`/products/${item.slug}`}>
-                  <h3 className="font-title text-label-lg text-on-surface lg:text-title-md">
-                    {item.name}
-                  </h3>
-                </Link>
-
-                <div className="mt-auto flex flex-wrap items-baseline gap-sm pt-xs">
-                  <span className="font-title text-label-lg tabular-nums lg:text-title-md">
-                    {price !== null ? formatPrice(price) : "Unavailable"}
-                  </span>
-
-                  {discount > 0 && (
-                    <span className="hidden text-body-sm text-on-surface-variant line-through lg:inline">
-                      {formatPrice(originalPrice)}
-                    </span>
+              return (
+                <div key={item.id} className="group relative min-w-0">
+                  <ProductCard product={item} appearance="best-selling" />
+                  {onAddToCart && !isOutOfStock && variant && (
+                    <button
+                      type="button"
+                      aria-label={"Add " + item.name + " to cart"}
+                      title="Add to cart"
+                      disabled={disabled}
+                      onClick={() => onAddToCart(item, variant)}
+                      className="absolute right-4 top-6 inline-flex size-11 items-center justify-center rounded-full border border-outline-variant bg-surface text-primary shadow-sm transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+                    >
+                      <ShoppingCart size={18} aria-hidden="true" />
+                    </button>
                   )}
                 </div>
-              </div>
-
-              <footer className="hidden p-md pt-0 lg:block">
-                <button
-                  type="button"
-                  disabled={disabled || isOutOfStock || !variant}
-                  onClick={() => onAddToCart(item, variant)}
-                  className="min-h-10 w-full rounded bg-primary font-label text-label-lg text-on-primary disabled:opacity-50"
-                >
-                  {isOutOfStock ? "Out of Stock" : "Add to Cart"}
-                </button>
-              </footer>
-            </article>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </section>
   );
 }

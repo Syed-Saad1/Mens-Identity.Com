@@ -436,7 +436,7 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-on-background">
+    <div className="flex flex-1 flex-col bg-background text-on-background">
       <CheckoutHeader
         step={3}
         total={preview.pricing.totalAmount}

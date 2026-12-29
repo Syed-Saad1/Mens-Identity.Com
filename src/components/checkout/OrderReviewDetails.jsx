@@ -16,10 +16,10 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
 
   return (
     <section className="lg:col-span-8 flex flex-col gap-4 lg:gap-6">
-      <div className="hidden lg:block">
-        <h1 className="text-[32px] font-bold">Review Your Order</h1>
+      <div>
+        <h1 className="text-2xl font-bold sm:text-[32px]">Review your order</h1>
 
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="mt-1 text-sm leading-6 text-on-surface-variant">
           Confirm your items, delivery address, and payment method before
           placing your order.
         </p>
@@ -35,7 +35,7 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
             {!disabled && (
               <Link
                 href={`/checkout/delivery?addressId=${addressId}`}
-                className="text-xs font-medium text-orange-700 hover:underline"
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span className="hidden lg:inline">Change</span>
 
@@ -72,7 +72,7 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
             {!disabled && (
               <Link
                 href={paymentHref}
-                className="text-xs font-medium text-orange-700 hover:underline"
+                className="text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <span className="hidden lg:inline">Change</span>
 
@@ -104,29 +104,31 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
         {items.map((item, index) => (
           <div
             key={item.variantId}
-            className={`flex items-center justify-between gap-4 ${
+            className={`flex items-center justify-between gap-3 sm:gap-4 ${
               index !== items.length - 1
                 ? "lg:border-b lg:border-slate-200 lg:pb-4"
                 : ""
             }`}
           >
-            <div className="hidden lg:flex items-center gap-4 min-w-0">
+            <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
               {item.image ? (
                 <Image
-                  height={16}
-                  width={16}
+                  height={72}
+                  width={56}
                   src={item.image}
                   alt={item.productName}
-                  className="srounded-lg border border-slate-200 object-cover shrink-0"
+                  className="h-[72px] w-14 shrink-0 rounded-sm bg-surface-container-low object-contain"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
-                  <Package className="text-slate-400" />
+                <div className="flex h-[72px] w-14 shrink-0 items-center justify-center rounded-sm bg-surface-container-low">
+                  <Package className="text-text-subtle" />
                 </div>
               )}
 
               <div className="min-w-0">
-                <p className="font-semibold truncate">{item.productName}</p>
+                <p className="truncate text-sm font-semibold sm:text-base">
+                  {item.productName}
+                </p>
 
                 <p className="text-xs text-slate-500">
                   {[item.color, item.size, `Qty ${item.quantity}`]
@@ -136,17 +138,13 @@ export default function OrderReviewDetails({ preview, disabled = false }) {
               </div>
             </div>
 
-            <p className="lg:hidden text-xs">
-              {item.quantity}× {item.productName}
-            </p>
-
-            <div className="text-right shrink-0">
+            <div className="shrink-0 text-right">
               <p className="text-xs lg:text-sm font-semibold tabular-nums">
                 {formatPrice(item.totalPrice)}
               </p>
 
               {item.discountPerUnit > 0 && (
-                <p className="hidden lg:block text-xs text-slate-500 line-through tabular-nums">
+              <p className="text-xs text-slate-500 line-through tabular-nums">
                   {formatPrice(item.unitPrice * item.quantity)}
                 </p>
               )}

@@ -1,134 +1,88 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Trash2, ImageOff } from "lucide-react";
+import { ImageOff, X } from "lucide-react";
 
 import { formatPrice } from "@/features/storefront/utils/storefront.utils";
-
 import CartQuantitySelector from "./cart-quantity-selector";
-import Image from "next/image";
 
 export default function CartItem({ item, disabled, onUpdate, onRemove }) {
   const { product, variant, quantity } = item;
-  const User = ["Basit", "Mujtaba", "Arslan", "Ubaid"];
-  User.filter("Basit");
-  console.log(User);
   const name = product?.name ?? "Unavailable product";
-
-  const variantLabel =
-    [variant?.color, variant?.size].filter(Boolean).join(" • ") ||
-    variant?.name ||
-    "Standard";
-
   const originalTotal = (variant?.price ?? 0) * quantity;
-
   const hasDiscount = item.isAvailable && originalTotal > item.totalPrice;
 
-  const priceContent = (
-    <>
-      <span className="font-title text-label-lg text-on-surface tabular-nums lg:text-title-md">
-        {item.isAvailable ? formatPrice(item.totalPrice) : "Unavailable"}
-      </span>
-
-      {hasDiscount && (
-        <span className="text-body-sm text-on-surface-variant line-through tabular-nums">
-          {formatPrice(originalTotal)}
-        </span>
-      )}
-    </>
-  );
-
-  const quantitySelector = (
-    <CartQuantitySelector
-      item={item}
-      disabled={disabled}
-      onChange={(quantity) => onUpdate(item.id, quantity)}
-    />
-  );
-
   return (
-    <article className="flex items-start gap-md rounded-md border border-outline-variant bg-surface p-md lg:items-center lg:gap-lg lg:p-lg">
-      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded border border-outline-variant bg-surface-container-low lg:h-24 lg:w-24">
+    <article className="grid grid-cols-[72px_minmax(0,1fr)_40px] items-start gap-x-3 gap-y-2 py-4 sm:grid-cols-[80px_minmax(0,1fr)_auto_auto_40px] sm:items-center sm:gap-x-4 sm:py-6">
+      <div className="col-start-1 row-span-2 row-start-1 flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm bg-surface-container-low text-text-muted sm:row-span-1 sm:row-start-1">
         {product?.image ? (
           <Image
-            height={100}
-            width={100}
             src={product.image}
             alt={name}
-            className=" object-cover"
+            width={80}
+            height={80}
+            className="h-full w-full object-contain"
           />
         ) : (
-          <ImageOff size={24} />
+          <ImageOff size={24} aria-label="Image unavailable" />
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-xs">
-        <div className="flex items-start justify-between gap-xs lg:gap-md">
-          <div className="min-w-0">
-            <h2 className="wrap-break-word font-title text-label-lg text-on-surface lg:text-title-md">
-              {product?.slug ? (
-                <Link href={`/products/${product.slug}`}>{name}</Link>
-              ) : (
-                name
-              )}
-            </h2>
-
-            <p className="mt-xs text-body-sm text-on-surface-variant">
-              <span className="hidden lg:inline">Variant: </span>
-
-              {variantLabel}
-            </p>
-
-            <p className="mt-xs hidden break-all font-mono text-mono-sm text-on-surface-variant lg:block">
-              SKU: {variant?.sku ?? "—"}
-            </p>
-          </div>
-
-          {}
-          <div className="hidden shrink-0 flex-col text-right lg:flex">
-            {priceContent}
-          </div>
-
-          {}
-          <button
-            type="button"
-            aria-label={`Remove ${name}`}
-            disabled={disabled}
-            onClick={() => onRemove(item.id)}
-            className="shrink-0 text-error disabled:opacity-40 lg:hidden"
-          >
-            <Trash2 size={18} />
-          </button>
+      <div className="col-start-2 row-start-1 min-w-0">
+        <h3 className="wrap-break-word text-sm font-medium leading-6 text-on-surface">
+          {product?.slug ? (
+            <Link href={"/products/" + product.slug} className="hover:underline">{name}</Link>
+          ) : name}
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium leading-5 text-on-surface-variant">
+          {variant?.color && (
+            <span className="inline-flex items-center gap-1">
+              Color:
+              <span
+                aria-hidden="true"
+                className="size-3 rounded-full bg-surface-container-high ring-1 ring-outline-variant"
+                style={{ backgroundColor: variant.color }}
+              />
+              {variant.color}
+            </span>
+          )}
+          {variant?.size && <span>Size: {variant.size}</span>}
+          {!variant?.color && !variant?.size && <span>{variant?.name ?? "Standard"}</span>}
         </div>
-
-        {}
-        <div className="flex flex-wrap items-center justify-between gap-xs pt-xs lg:hidden">
-          <div className="flex flex-wrap items-baseline gap-xs">
-            {priceContent}
-          </div>
-
-          {quantitySelector}
-        </div>
-
-        {}
-        <div className="mt-xs hidden flex-wrap items-center justify-between gap-md border-t border-outline-variant pt-sm lg:flex">
-          {quantitySelector}
-
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onRemove(item.id)}
-            className="inline-flex items-center gap-xs font-label text-label-md text-error hover:underline disabled:opacity-40"
-          >
-            <Trash2 size={18} />
-            Remove
-          </button>
-        </div>
-
         {!item.isAvailable && (
-          <p className="mt-xs text-body-sm text-error">
+          <p className="mt-1 text-sm text-error">
             {item.unavailableReason || "This item is currently unavailable."}
           </p>
         )}
       </div>
+
+      <div className="col-start-2 row-start-2 flex flex-wrap items-baseline gap-x-2 sm:col-start-3 sm:row-start-1">
+        <span className="whitespace-nowrap text-sm font-medium tabular-nums text-on-surface">
+          {item.isAvailable ? formatPrice(item.totalPrice) : "Unavailable"}
+        </span>
+        {hasDiscount && (
+          <span className="whitespace-nowrap text-xs text-text-muted line-through tabular-nums">
+            {formatPrice(originalTotal)}
+          </span>
+        )}
+      </div>
+
+      <div className="col-start-2 row-start-3 sm:col-start-4 sm:row-start-1">
+        <CartQuantitySelector
+          item={item}
+          disabled={disabled}
+          onChange={(nextQuantity) => onUpdate(item.id, nextQuantity)}
+        />
+      </div>
+
+      <button
+        type="button"
+        aria-label={"Remove " + name}
+        disabled={disabled}
+        onClick={() => onRemove(item.id)}
+        className="col-start-3 row-start-1 inline-flex size-10 items-center justify-center rounded-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container disabled:opacity-40 sm:col-start-5"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
     </article>
   );
 }

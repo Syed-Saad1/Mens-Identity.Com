@@ -34,8 +34,8 @@ export default function OrderReviewSummary({
   const isStripe = paymentMethod === "STRIPE";
   return (
     <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-4">
-      <h2 className="hidden lg:block text-xl font-semibold border-b border-slate-200 pb-4">
-        Final Summary
+      <h2 className="border-b border-outline-variant pb-3 text-base font-semibold sm:pb-4 sm:text-xl">
+        Final summary
       </h2>
 
       <div className="flex flex-col gap-2">
@@ -84,9 +84,8 @@ export default function OrderReviewSummary({
 
         {isStripe ? <ArrowRight size={20} /> : <CheckCircle size={20} />}
       </button>
-      <p className="hidden lg:block text-xs text-slate-500 text-center">
-        By placing this order, you agree to Product&apos;s Terms &amp; Return
-        Policy.
+      <p className="text-center text-xs leading-5 text-on-surface-variant">
+        By placing this order, you agree to our Terms and Return Policy.
       </p>
     </aside>
   );

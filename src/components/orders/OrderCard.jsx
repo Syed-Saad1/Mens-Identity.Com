@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Package } from "lucide-react";
 
 import OrderStatusBadge from "./OrderStatusBadge";
 
@@ -12,65 +14,57 @@ import {
 export default function OrderCard({ order }) {
   const payment = order.payments?.[0];
   const firstItem = order.items?.[0];
-
-  const remainingItems = Math.max(0, order.items.length - 1);
-
-  const canTrack = !["DELIVERED", "CANCELLED", "RETURNED"].includes(
-    order.status,
-  );
+  const remainingItems = Math.max(0, (order.items?.length ?? 0) - 1);
 
   return (
-    <article className="bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={`/orders/${order.id}`}
-          className="font-semibold hover:underline"
-        >
-          #{order.orderNumber}
-        </Link>
+    <article className="border-b border-divider py-4 last:border-b-0">
+      <div className="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:grid-cols-[56px_minmax(0,1fr)_auto_auto]">
+        <div className="flex size-14 items-center justify-center overflow-hidden rounded-sm bg-surface-container-low">
+          {firstItem?.image ? (
+            <Image
+              src={firstItem.image}
+              alt={firstItem.productName ?? "Ordered product"}
+              width={56}
+              height={56}
+              className="size-full object-contain"
+            />
+          ) : (
+            <Package size={20} className="text-on-surface-variant" aria-hidden="true" />
+          )}
+        </div>
 
-        <OrderStatusBadge status={order.status} />
-
-        <OrderStatusBadge
-          status={payment?.status}
-          label={`Payment: ${getPaymentLabel(payment)}`}
-        />
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div className="flex flex-col gap-1 min-w-0">
-          <p className="text-xs text-slate-500">
-            Placed {formatOrderDate(order.createdAt)}
-          </p>
-
-          <p className="text-sm font-medium wrap-break-word">
+        <div className="min-w-0">
+          <Link
+            href={`/orders/${order.id}`}
+            className="block break-words text-sm font-medium text-on-surface hover:underline"
+          >
             {firstItem?.productName ?? "Order items"}
-
-            {remainingItems > 0 && ` + ${remainingItems} more items`}
+            {remainingItems > 0 && ` + ${remainingItems} more`}
+          </Link>
+          <p className="mt-1 text-xs leading-5 text-on-surface-variant">
+            Ordered {formatOrderDate(order.createdAt)}
+            <span aria-hidden="true"> · </span>
+            Order #{order.orderNumber}
           </p>
-
-          <p className="text-xs text-slate-500">
-            {formatPaymentMethod(payment?.method)}
-            {" • "}
-            {order.trackingNumber ||
-              `Shipping ${formatPrice(order.shippingAmount)} included`}
+          <p className="text-xs leading-5 text-on-surface-variant">
+            {formatPaymentMethod(payment?.method)} · {getPaymentLabel(payment)}
+            {order.trackingNumber ? ` · ${order.trackingNumber}` : ""}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
-          <span className="font-semibold text-lg tabular-nums">
+        <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-auto sm:flex-col sm:items-start sm:gap-1">
+          <OrderStatusBadge status={order.status} />
+          <span className="text-sm font-medium tabular-nums text-on-surface sm:order-first">
             {formatPrice(order.totalAmount)}
           </span>
-
-          <Link
-            href={
-              canTrack ? `/orders/${order.id}/tracking` : `/orders/${order.id}`
-            }
-            className="min-h-10 px-4 bg-primary text-white rounded-lg flex items-center justify-center text-sm font-medium"
-          >
-            {canTrack ? "Track Order" : "View Details"}
-          </Link>
         </div>
+
+        <Link
+          href={`/orders/${order.id}`}
+          className="col-start-2 inline-flex min-h-10 items-center justify-center rounded-sm border border-outline px-4 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-focus sm:col-auto"
+        >
+          View order
+        </Link>
       </div>
     </article>
   );

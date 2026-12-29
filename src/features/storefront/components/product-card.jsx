@@ -4,6 +4,7 @@ import { ShoppingCart, ImageOff } from "lucide-react";
 
 import { getProductCardData } from "../utils/storefront.utils";
 import Image from "next/image";
+import WishlistButton from "@/features/wishlist/components/wishlist-button";
 
 function formatPKR(price) {
   return `Rs. ${Number(price).toLocaleString("en-PK")}`;
@@ -11,8 +12,8 @@ function formatPKR(price) {
 
 function CompactProductCard({ product, listing = false }) {
   const href = `/products/${product.slug}`;
-  const catalogCard =
-    listing || product.price == null ? getProductCardData(product) : null;
+  const productCardData = getProductCardData(product);
+  const catalogCard = listing || product.price == null ? productCardData : null;
   const image = listing
     ? catalogCard.image
     : (product.image ?? catalogCard?.image);
@@ -32,27 +33,34 @@ function CompactProductCard({ product, listing = false }) {
 
   return (
     <article className="flex min-w-0 flex-col rounded-sm  px-2 py-4">
-      <Link
-        href={href}
-        className="block aspect-31/39 overflow-hidden rounded-sm bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        {image ? (
-          <Image
-            src={image}
-            width={400}
-            height={520}
-            alt={product.name}
-            loading="lazy"
-            sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
-            className="h-full w-full object-contain p-2"
-          />
-        ) : (
-          <span className="flex h-full items-center justify-center text-on-surface-variant">
-            <ImageOff size={40} aria-hidden="true" />
-            <span className="sr-only">Image unavailable</span>
-          </span>
-        )}
-      </Link>
+      <div className="relative">
+        <Link
+          href={href}
+          className="block aspect-31/39 overflow-hidden rounded-sm bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {image ? (
+            <Image
+              src={image}
+              width={400}
+              height={520}
+              alt={product.name}
+              loading="lazy"
+              sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
+              className="h-full w-full object-contain p-2"
+            />
+          ) : (
+            <span className="flex h-full items-center justify-center text-on-surface-variant">
+              <ImageOff size={40} aria-hidden="true" />
+              <span className="sr-only">Image unavailable</span>
+            </span>
+          )}
+        </Link>
+        <WishlistButton
+          product={product}
+          variant={productCardData.variant}
+          className="absolute right-2 top-2"
+        />
+      </div>
 
       <div className="flex min-w-0 flex-col gap-3 pt-6">
         <h3 className="min-w-0 text-sm font-medium leading-6 text-primary">
@@ -142,34 +150,41 @@ export default function ProductCard({
   return (
     <article className="group flex h-full flex-col justify-between overflow-hidden border-b border-outline-variant bg-white transition-colors duration-200 hover:border-primary">
       {}
-      <Link
-        href={href}
-        className="relative block aspect-square overflow-hidden bg-surface-container-low"
-      >
-        {image ? (
-          <Image
-            src={image}
-            height={400}
-            width={400}
-            alt={product.name}
-            loading="lazy"
-            sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
-            className={`h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.025] ${
-              isOutOfStock ? "opacity-75" : ""
-            }`}
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-on-surface-variant">
-            <ImageOff size={40} />
-          </div>
-        )}
-
-        <span
-          className={`absolute left-2 top-2 rounded-sm px-2 py-1 font-label text-label-sm ${badge.className}`}
+      <div className="relative">
+        <Link
+          href={href}
+          className="relative block aspect-square overflow-hidden bg-surface-container-low"
         >
-          {badge.label}
-        </span>
-      </Link>
+          {image ? (
+            <Image
+              src={image}
+              height={400}
+              width={400}
+              alt={product.name}
+              loading="lazy"
+              sizes="(max-width: 379px) 100vw, (max-width: 1023px) 50vw, 25vw"
+              className={`h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.025] ${
+                isOutOfStock ? "opacity-75" : ""
+              }`}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-on-surface-variant">
+              <ImageOff size={40} />
+            </div>
+          )}
+
+          <span
+            className={`absolute left-2 top-2 rounded-sm px-2 py-1 font-label text-label-sm ${badge.className}`}
+          >
+            {badge.label}
+          </span>
+        </Link>
+        <WishlistButton
+          product={product}
+          variant={variant}
+          className="absolute right-2 top-2"
+        />
+      </div>
 
       {}
       <div className="flex flex-1 flex-col gap-sm px-1 pb-sm pt-md">

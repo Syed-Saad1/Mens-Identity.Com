@@ -33,7 +33,7 @@ export default function PaymentOrderSummary({ address, cart }) {
   const discountAmount = originalSubtotal - (summary.subtotal ?? 0);
 
   return (
-    <aside className="hidden lg:flex lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex-col gap-6 sticky top-24">
+    <aside className="flex flex-col gap-5 rounded-lg border border-outline-variant bg-white p-4 lg:sticky lg:top-24 lg:col-span-4 lg:gap-6 lg:rounded-xl lg:p-6">
       <h2 className="text-xl font-semibold">Order Summary</h2>
 
       <div className="flex flex-col gap-2 border-b border-slate-200 pb-4">
@@ -42,7 +42,7 @@ export default function PaymentOrderSummary({ address, cart }) {
 
           <Link
             href={`/checkout/delivery?addressId=${encodeURIComponent(address.id)}`}
-            className="text-sm font-medium text-orange-700 hover:underline"
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Edit
           </Link>
@@ -53,8 +53,7 @@ export default function PaymentOrderSummary({ address, cart }) {
         </p>
 
         <p
-          className="text-sm text-slate-500 wrap-break
-        -word"
+          className="text-sm text-on-surface-variant wrap-break-word"
         >
           {[
             address.addressLine,

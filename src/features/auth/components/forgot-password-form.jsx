@@ -55,7 +55,7 @@ export function ForgotPasswordForm({ returnTo }) {
         noValidate
       >
         <FormInput
-          label="Email address"
+          label="Email"
           type="email"
           placeholder="you@example.pk"
           autoComplete="email"
@@ -67,20 +67,20 @@ export function ForgotPasswordForm({ returnTo }) {
         <div className="mt-1">
           <SubmitButton
             isPending={isPending}
-            loadingText="Sending recovery OTP..."
+            loadingText="Sending reset code..."
           >
-            Send Recovery OTP
+            Send reset code
           </SubmitButton>
         </div>
       </form>
 
-      <p className="border-t border-outline-variant pt-2 text-center text-sm text-on-surface-variant">
+      <p className="text-center text-sm text-on-surface-variant">
         Remembered your password?{" "}
         <Link
           href={buildAuthUrl("/login", returnTo)}
           className="text-xs font-semibold text-on-surface hover:underline"
         >
-          Sign in
+          Log in
         </Link>
       </p>
     </div>

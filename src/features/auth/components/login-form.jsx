@@ -74,7 +74,7 @@ export function LoginForm({ returnTo }) {
         noValidate
       >
         <FormInput
-          label="Email address"
+          label="Email"
           type="email"
           placeholder="you@example.pk"
           autoComplete="email"
@@ -94,7 +94,7 @@ export function LoginForm({ returnTo }) {
           labelAction={
             <Link
               href={buildAuthUrl("/forgot-password", returnTo)}
-              className="text-[11px] font-semibold text-on-accent-container hover:underline"
+              className="text-xs font-medium text-on-surface-variant underline-offset-2 hover:text-on-surface hover:underline"
             >
               Forgot password?
             </Link>
@@ -103,18 +103,18 @@ export function LoginForm({ returnTo }) {
 
         <div className="mt-1">
           <SubmitButton isPending={isPending} loadingText="Signing in...">
-            Sign In
+            Login
           </SubmitButton>
         </div>
       </form>
 
-      <p className="border-t border-outline-variant pt-2 text-center text-sm text-on-surface-variant">
-        New to Men’s Identity?{" "}
+      <p className="text-center text-sm text-on-surface-variant">
+        Don’t have an account?{" "}
         <Link
           href={buildAuthUrl("/register", returnTo)}
           className="text-xs font-semibold text-on-surface hover:underline"
         >
-          Create an account
+          Sign up
         </Link>
       </p>
     </div>

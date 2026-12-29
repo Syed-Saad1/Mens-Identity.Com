@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-import { CheckCircle, Truck, Clock, XCircle, RefreshCw } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  PackageCheck,
+  PackageX,
+  RefreshCw,
+  Truck,
+  XCircle,
+} from "lucide-react";
 function formatPrice(amount) {
   return `Rs. ${Number(amount).toLocaleString("en-PK")}`;
 }
@@ -58,6 +66,7 @@ export default function OrderConfirmationCard({
   order,
   user,
   isFetching = false,
+  isSyncingPayment = false,
   pollingExpired = false,
   onRefresh,
 }) {
@@ -83,7 +92,6 @@ export default function OrderConfirmationCard({
 
   const subtotal = order.subtotal - order.discountAmount;
 
-  const firstName = user?.name?.trim().split(/\s+/)[0];
   let heading = "Order Received";
   let description = "Your order has been received.";
   let StatusIcon = Clock;
@@ -98,7 +106,7 @@ export default function OrderConfirmationCard({
     heading = "Payment Refunded";
     description = "Your payment has been refunded.";
   } else if (isSuccessful) {
-    heading = isStripe ? "Payment Successful!" : "Order Placed!";
+    heading = "Thank you for shopping";
 
     description = isStripe
       ? "Your payment has been verified successfully."
@@ -106,8 +114,8 @@ export default function OrderConfirmationCard({
         ? "Your payment has been received."
         : "Your order has been received. Please pay in cash upon delivery.";
 
-    StatusIcon = CheckCircle;
-    iconClass = "bg-green-100 text-green-900";
+    StatusIcon = PackageCheck;
+    iconClass = "text-success";
   } else if (isVerifying) {
     heading = pollingExpired
       ? "Payment Confirmation Pending"
@@ -117,12 +125,12 @@ export default function OrderConfirmationCard({
       ? "Your payment has not been confirmed yet. Refresh the status or check your order details."
       : "We are waiting for payment confirmation from Stripe. Please do not pay again.";
   } else if (isFailed) {
-    heading = "Payment Failed";
+    heading = "Failed Order";
     description =
-      "Your payment could not be completed. Visit your order details to check your payment options.";
+      "Oops! There was a problem processing your order. Please review the details and try again.";
 
-    StatusIcon = XCircle;
-    iconClass = "bg-red-100 text-red-700";
+    StatusIcon = PackageX;
+    iconClass = "text-error";
   } else if (isBankTransfer) {
     description =
       "Check your order details for the current bank transfer payment status.";
@@ -154,104 +162,151 @@ export default function OrderConfirmationCard({
           ? "Total Payable"
           : "Order Total";
   return (
-    <section className="bg-white border border-slate-200 rounded-xl lg:rounded-2xl p-6 lg:p-8 flex flex-col items-center text-center gap-4">
+    <section className="w-full bg-white">
       <div
-        className={`w-14 h-14 lg:w-16 lg:h-16 rounded-full flex items-center justify-center ${iconClass}`}
+        className={`w-full ${isSuccessful ? "bg-success-container" : isFailed || isCancelled ? "bg-error-container" : "bg-surface-container-low"}`}
       >
-        <StatusIcon className="w-7 h-7 lg:w-8 lg:h-8" />
-      </div>
-
-      <div className="flex flex-col gap-1" aria-live="polite">
-        <span className="font-mono text-xs lg:text-sm text-slate-500 tabular-nums break-all">
-          Order #{order.orderNumber}
-        </span>
-
-        <h1 className="hidden lg:block text-[32px] leading-10 font-bold">
-          {isSuccessful && firstName
-            ? `Thank you, ${firstName}! ${heading}`
-            : heading}
-        </h1>
-
-        <h1 className="lg:hidden text-2xl font-semibold">{heading}</h1>
-
-        <p className="text-xs lg:text-sm text-slate-500">{description}</p>
-      </div>
-
-      {isVerifying && (
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isFetching}
-          className="flex items-center justify-center gap-2 text-sm font-medium text-primary disabled:opacity-50"
-        >
-          <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
-
-          {isFetching ? "Checking Payment..." : "Refresh Payment Status"}
-        </button>
-      )}
-
-      <div className="w-full grid grid-cols-2 gap-2 lg:gap-4 lg:pt-4 lg:border-t lg:border-slate-200 text-left">
-        <StatusCard
-          label="Order Status"
-          status={order.status}
-          description={order.status === "PENDING" ? "Awaiting Confirm" : null}
-        />
-
-        <StatusCard
-          label="Payment Status"
-          status={payment?.status}
-          description={paymentDescription}
-          warning={["PENDING", "UNDER_REVIEW"].includes(payment?.status)}
-        />
-      </div>
-
-      <div className="w-full bg-background border border-slate-200 rounded-lg lg:rounded-xl p-4 lg:p-6 flex flex-col gap-1 lg:gap-2 text-left">
-        <h2 className="hidden lg:block font-semibold border-b border-slate-200 pb-2">
-          Order Summary
-        </h2>
-
-        <SummaryRow label={`Subtotal (${itemCount} items)`} amount={subtotal} />
-
-        <SummaryRow label="Flat Shipping" amount={order.shippingAmount} />
-
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2 mt-1">
-          <span className="text-sm lg:text-base font-semibold">
-            {totalLabel}
-
-            <span className="hidden lg:inline">
-              {isCOD
-                ? " (COD)"
-                : isStripe
-                  ? " (Stripe)"
-                  : isBankTransfer
-                    ? " (Bank Transfer)"
-                    : ""}
+        <div className="mx-auto flex min-h-26 max-w-content flex-col justify-center gap-2 px-5 py-6 sm:px-8">
+          <h1 className="text-xl font-bold text-on-background sm:text-2xl">
+            {isSuccessful ? "Successful Order" : heading}
+          </h1>
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1 text-sm"
+          >
+            <Link
+              className="font-medium text-text-muted hover:text-foreground"
+              href="/"
+            >
+              Home
+            </Link>
+            <ChevronRight
+              aria-hidden="true"
+              className="h-4 w-4 text-text-subtle"
+            />
+            <span
+              aria-current="page"
+              className="font-medium text-on-background"
+            >
+              {isSuccessful ? "Successful Order" : heading}
             </span>
-          </span>
-
-          <span className="text-lg lg:text-xl font-semibold tabular-nums shrink-0">
-            {formatPrice(order.totalAmount)}
-          </span>
+          </nav>
         </div>
       </div>
 
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 lg:gap-4 pt-1 lg:pt-2">
-        <Link
-          href={
-            isSuccessful
-              ? `/orders/${order.id}/tracking`
-              : `/orders/${order.id}`
-          }
-          className="w-full min-h-11 lg:min-h-[48px] bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-xs lg:text-sm font-semibold"
+      <div className="mx-auto flex w-full max-w-content flex-col items-center px-5 pb-12 pt-12 text-center sm:px-8 sm:pb-16 sm:pt-16">
+        <div
+          className={`flex h-32 w-36 items-center justify-center ${iconClass}`}
         >
-          {isSuccessful && <Truck size={20} className="hidden lg:block" />}
+          <StatusIcon
+            aria-hidden="true"
+            className="h-20 w-20"
+            strokeWidth={1.35}
+          />
+        </div>
 
-          {isSuccessful ? "Track Order" : "View Order Details"}
-        </Link>
+        <div
+          className="mt-4 flex max-w-xl flex-col items-center gap-2"
+          aria-live="polite"
+        >
+          <span className="font-mono text-xs text-text-muted tabular-nums">
+            Order #{order.orderNumber}
+          </span>
+          <h2 className="text-2xl font-bold text-on-background sm:text-3xl">
+            {isSuccessful
+              ? "Thank you for shopping"
+              : isFailed
+                ? "Oops! There was an issue"
+                : heading}
+          </h2>
+          <p className="text-sm leading-6 text-text-muted">{description}</p>
+        </div>
 
+        {isVerifying && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isFetching || isSyncingPayment}
+            className="mt-4 flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-primary disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={isFetching || isSyncingPayment ? "animate-spin" : ""}
+            />
+            {isFetching || isSyncingPayment
+              ? "Checking Payment..."
+              : "Refresh Payment Status"}
+          </button>
+        )}
+
+        <div className="mt-6 flex w-full justify-center max-w-2xl flex-col gap-3 text-left sm:mt-8 sm:flex-row">
+          <StatusCard
+            label="Order Status"
+            status={order.status}
+            description={order.status === "PENDING" ? "Awaiting Confirm" : null}
+          />
+          <StatusCard
+            label="Payment Status"
+            status={payment?.status}
+            description={paymentDescription}
+            warning={["PENDING", "UNDER_REVIEW"].includes(payment?.status)}
+          />
+        </div>
+
+        <div className="mt-4 w-full max-w-2xl rounded-lg border border-outline-variant bg-white p-4 text-left sm:p-5">
+          <h3 className="mb-3 border-b border-divider pb-2 text-sm font-semibold text-on-background">
+            Order Summary
+          </h3>
+          <div className="flex flex-col gap-2">
+            <SummaryRow
+              label={`Subtotal (${itemCount} items)`}
+              amount={subtotal}
+            />
+            <SummaryRow label="Flat Shipping" amount={order.shippingAmount} />
+            <div className="mt-1 flex items-center justify-between gap-3 border-t border-divider pt-3">
+              <span className="text-sm font-semibold sm:text-base">
+                {totalLabel}
+                {isCOD
+                  ? " (COD)"
+                  : isStripe
+                    ? " (Stripe)"
+                    : isBankTransfer
+                      ? " (Bank Transfer)"
+                      : ""}
+              </span>
+              <span className="shrink-0 text-lg font-semibold tabular-nums sm:text-xl">
+                {formatPrice(order.totalAmount)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex w-full max-w-2xl flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link
+            href={
+              isSuccessful
+                ? `/orders/${order.id}/tracking`
+                : `/orders/${order.id}`
+            }
+            className="flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-medium text-on-primary hover:opacity-90"
+          >
+            {isSuccessful && <Truck size={18} />}
+            {isSuccessful
+              ? "Track Order"
+              : isFailed
+                ? "Review payment"
+                : "View Order Details"}
+          </Link>
+          <Link
+            href="/orders"
+            className="flex min-h-11 items-center justify-center rounded-sm border border-outline-variant bg-white px-6 text-sm font-medium text-foreground hover:bg-surface-container-low"
+          >
+            Go to my account
+          </Link>
+        </div>
         <Link
           href="/products"
-          className="w-full min-h-11 lg:min-h-[48px] bg-white border border-slate-200 rounded-lg flex items-center justify-center text-xs lg:text-sm font-semibold hover:bg-slate-50"
+          className="mt-5 text-sm font-medium text-text-muted underline underline-offset-4 hover:text-foreground"
         >
           Continue Shopping
         </Link>

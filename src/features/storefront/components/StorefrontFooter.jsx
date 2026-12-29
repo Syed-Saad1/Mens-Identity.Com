@@ -10,17 +10,10 @@ import {
 } from "@/constants/storefront.constants";
 import { usePublicCategories } from "../hooks/use-storefront";
 import StorefrontNewsletter from "./storefront-newsletter";
-import Image from "next/image";
 
 const linkClass =
   "inline-flex min-h-10 items-center text-sm leading-5 text-on-surface-variant hover:text-on-surface hover:underline";
 
-const mediaIcon = [
-  { id: "TT-1", img: "/tiktok.svg", href: "https://tiktok.com" },
-  { id: "IG-2", img: "/instagram.svg", href: "https://instagram.com" },
-  { id: "FB-3", img: "/facebook.svg", href: "https://facebook.com" },
-  { id: "YT-1", img: "/youtube.svg", href: "https://youtube.com" },
-];
 const companyLinks = [
   { label: "About Men’s Identity", href: "/about" },
   { label: "Contact and support", href: "/contact" },
@@ -89,13 +82,13 @@ function FooterGroup({ title, children }) {
   );
 }
 
-export default function StorefrontFooter() {
+export default function StorefrontFooter({ showNewsletter = true }) {
   const year = new Date().getFullYear();
   const categoryQuery = usePublicCategories();
 
   return (
     <footer className="mt-auto bg-surface text-on-surface">
-      <StorefrontNewsletter />
+      {showNewsletter && <StorefrontNewsletter />}
       <div className="border-t border-divider">
         <div className="content-frame">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-4 lg:grid-cols-[1.5fr_1.25fr_1fr_1fr_1.15fr] lg:gap-x-8 lg:py-20">
@@ -108,16 +101,8 @@ export default function StorefrontFooter() {
                 Men’s Identity
               </Link>
               <p className="mt-2 max-w-64 text-sm leading-6 text-on-surface-variant">
-                Men's Identity is a Fashion Brand and also it's available on
-                socail media.{" "}
+                Men’s Identity — men’s clothing for everyday style.
               </p>
-              {mediaIcon?.map((item) => (
-                <div className="inline-flex justify-center items-center mt-6 px-2">
-                  <Link key={item?.id} href={item?.href}>
-                    <Image height={20} width={20} src={item?.img} />
-                  </Link>
-                </div>
-              ))}
             </div>
 
             <FooterGroup title="Support">

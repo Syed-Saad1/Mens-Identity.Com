@@ -146,7 +146,7 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-on-background">
+    <div className="flex flex-1 flex-col bg-background text-on-background">
       <CheckoutHeader
         step={2}
         total={total}
@@ -158,12 +158,14 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
           <section
             aria-label="Payment method selection"
-            className="lg:col-span-8 flex flex-col gap-4 lg:gap-6"
+            className="flex flex-col gap-4 lg:col-span-8 lg:gap-6"
           >
-            <div className="hidden lg:block">
-              <h1 className="text-[32px] font-bold">Payment Method</h1>
+            <div>
+              <h1 className="text-2xl font-bold sm:text-[32px]">
+                Payment method
+              </h1>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="mt-1 text-sm leading-6 text-on-surface-variant">
                 Choose Cash on Delivery or secure online card payment in PKR.
               </p>
             </div>
@@ -182,20 +184,21 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
               total={total}
             />
 
-            <div className="flex lg:justify-end">
-              <button
-                type="button"
-                onClick={handleReviewOrder}
-                disabled={!canContinue}
-                className="w-full lg:w-auto min-h-11 px-6 bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50"
-              >
-                Review Order
-                <ArrowRight size={18} />
-              </button>
-            </div>
           </section>
 
           <PaymentOrderSummary address={address} cart={cart} />
+
+          <div className="lg:col-span-8 lg:flex lg:justify-end">
+            <button
+              type="button"
+              onClick={handleReviewOrder}
+              disabled={!canContinue}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-medium text-on-primary disabled:opacity-50 lg:w-auto"
+            >
+              Review Order
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
       </main>
     </div>

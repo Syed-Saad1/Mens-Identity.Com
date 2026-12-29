@@ -242,6 +242,84 @@ async function handleExpiredSession(session, attempt, tx) {
 }
 
 export const stripeWebhookService = {
+  async synchronizeVerifiedPayment(attemptId) {
+    const initialAttempt = await paymentAttemptRepository.findById(attemptId);
+
+    if (!initialAttempt?.stripeCheckoutSessionId) {
+      throw paymentError(
+        "PAYMENT_ATTEMPT_NOT_FOUND",
+        "Payment attempt or Stripe session not found",
+        404,
+      );
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(
+      initialAttempt.stripeCheckoutSessionId,
+    );
+
+    if (session.status !== "complete" || session.payment_status !== "paid") {
+      throw paymentError(
+        "STRIPE_PAYMENT_NOT_COMPLETED",
+        "Stripe payment is not completed",
+      );
+    }
+
+    const verifiedPaymentIntent = await verifyStripePaymentIntent(session);
+    const paidAt = new Date(verifiedPaymentIntent.created * 1000);
+
+    if (!Number.isFinite(paidAt.getTime())) {
+      throw paymentError(
+        "INVALID_STRIPE_PAYMENT_TIMESTAMP",
+        "Stripe payment timestamp is invalid",
+      );
+    }
+
+    return runTransaction(async (tx) => {
+      const currentAttempt = await paymentAttemptRepository.findById(
+        attemptId,
+        tx,
+      );
+
+      if (!currentAttempt?.payment?.order) {
+        throw paymentError(
+          "PAYMENT_ATTEMPT_NOT_FOUND",
+          "Payment attempt not found",
+          404,
+        );
+      }
+
+      const orderId = currentAttempt.payment.order.id;
+      const lock = await orderRepository.lockForPayment(orderId, tx);
+
+      if (lock.count !== 1) {
+        throw paymentError(
+          "PAYMENT_ORDER_LOCK_FAILED",
+          "Unable to lock payment order",
+        );
+      }
+
+      const attempt = await paymentAttemptRepository.findById(attemptId, tx);
+
+      if (!attempt?.payment?.order) {
+        throw paymentError(
+          "PAYMENT_ATTEMPT_NOT_FOUND",
+          "Payment attempt not found",
+          404,
+        );
+      }
+
+      validateStripeSession(session, attempt);
+
+      return handleSuccessfulPayment(
+        session,
+        attempt,
+        verifiedPaymentIntent,
+        paidAt,
+        tx,
+      );
+    });
+  },
+
   async processEvent(event) {
     
     const supportedEvents = [

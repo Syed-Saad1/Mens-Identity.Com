@@ -1,83 +1,139 @@
-import Image from "next/image";
-import { PackageCheck, Truck, CreditCard } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
-const FEATURES = [
+const SHOPPING_STEPS = [
   {
-    icon: PackageCheck,
-    title: "Curated Products",
+    number: "01",
+    title: "Browse clothing",
     description:
-      "Explore a selected collection of electronics, smart home products, and everyday essentials.",
+      "Explore the available products and categories to find styles for your wardrobe.",
   },
   {
-    icon: Truck,
-    title: "Flat Rs. 360 Shipping",
-    description: "Enjoy a predictable delivery charge across Pakistan.",
+    number: "02",
+    title: "Review the details",
+    description:
+      "Check product images, available options, stock, and price before you decide.",
   },
   {
-    icon: CreditCard,
-    title: "Flexible Payments",
-    description: "Pay through Cash on Delivery or Stripe Card Payment.",
+    number: "03",
+    title: "Place your order",
+    description:
+      "Add your delivery details, review the total with flat Rs. 360 shipping, and choose Stripe or Cash on Delivery.",
   },
 ];
 
 export default function AboutScreen() {
   return (
-    <main className="page-frame page-flow flex-1">
-      <section className="grid grid-cols-1 items-center gap-xl rounded-lg border border-outline-variant bg-surface p-md lg:grid-cols-2 lg:p-xl">
-        <div className="flex flex-col gap-md">
-          <span className="w-fit rounded-sm bg-accent-container px-sm py-xs font-label text-label-sm text-on-accent-container">
-            About Product Pakistan
-          </span>
+    <main className="flex-1 bg-surface">
+      <section className="bg-surface-container-low">
+        <div className="content-frame flex flex-col items-start gap-8 py-10 sm:py-14 lg:py-20">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1 text-sm text-on-surface-variant"
+          >
+            <Link
+              href="/"
+              className="min-h-10 content-center hover:text-primary"
+            >
+              Home
+            </Link>
+            <ChevronRight aria-hidden="true" size={16} />
+            <span aria-current="page" className="font-medium text-on-surface">
+              About
+            </span>
+          </nav>
 
-          <h1 className="font-headline text-headline-md text-on-surface lg:text-headline-lg">
-            Chinese innovation, delivered across Pakistan.
-          </h1>
-
-          <p className="text-body-md leading-relaxed text-on-surface-variant">
-            Product brings together curated electronics, workspace accessories,
-            smart home products, and everyday essentials for Pakistani shoppers.
-            Our goal is to make online shopping convenient with transparent PKR
-            pricing, flexible payments, and flat Rs. 360 nationwide shipping.
-          </p>
-        </div>
-
-        <div className="relative aspect-video overflow-hidden rounded-lg border border-outline-variant">
-          <Image
-            src="/images/about-product.png"
-            alt="Product electronics and hardware collection"
-            fill
-            preload
-            sizes="(max-width: 1023px) 100vw, 50vw"
-            className="object-cover"
-          />
+          <div className="max-w-[760px]">
+            <h1 className="font-headline text-display-lg-mobile text-on-surface sm:text-display-lg">
+              Men’s clothing for everyday style.
+            </h1>
+            <p className="mt-5 max-w-[660px] text-body-lg leading-7 text-on-surface-variant">
+              Men’s Identity is an online destination for men’s clothing. Browse
+              available styles, review product details, and place an order
+              online.
+            </p>
+            <Link
+              href="/products"
+              className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-medium text-on-primary transition-colors hover:bg-secondary focus-visible:outline-focus"
+            >
+              Shop clothing
+              <ArrowRight aria-hidden="true" size={17} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-lg md:grid-cols-3">
-        {FEATURES.map((feature) => {
-          const Icon = feature.icon;
-
-          return (
-            <article
-              key={feature.title}
-              className="flex flex-col gap-sm rounded-lg border border-outline-variant bg-surface p-lg"
+      <section
+        id="how-to-shop"
+        aria-labelledby="how-to-shop-title"
+        className="content-frame py-12 sm:py-16 lg:py-20"
+      >
+        <div className="grid gap-8 lg:grid-cols-[minmax(220px,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
+          <div className="max-w-sm">
+            <h2
+              id="how-to-shop-title"
+              className="font-headline text-headline-lg text-on-surface"
             >
-              <Icon
-                size={28}
-                className="text-on-accent-container"
-                aria-hidden="true"
-              />
+              A clear way to shop
+            </h2>
+            <p className="mt-3 text-body-md text-on-surface-variant">
+              Find clothing, make an informed choice, and complete your order
+              through the store.
+            </p>
+          </div>
 
-              <h2 className="font-title text-title-md text-on-surface">
-                {feature.title}
-              </h2>
+          <ol className="divide-y divide-divider border-y border-divider">
+            {SHOPPING_STEPS.map((step) => (
+              <li
+                key={step.number}
+                className="grid grid-cols-[48px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-6"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pt-0.5 font-headline text-title-lg font-semibold tabular-nums text-text-subtle"
+                >
+                  {step.number}
+                </span>
+                <div className="max-w-xl">
+                  <h3 className="font-title text-title-lg text-on-surface">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-body-md text-on-surface-variant">
+                    {step.description}
+                  </p>
+                  {step.number === "01" && (
+                    <Link
+                      href="/products"
+                      className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-primary underline decoration-outline-variant underline-offset-4 hover:decoration-primary focus-visible:outline-focus"
+                    >
+                      Browse all clothing
+                      <ArrowRight aria-hidden="true" size={16} />
+                    </Link>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-              <p className="text-body-sm text-on-surface-variant">
-                {feature.description}
-              </p>
-            </article>
-          );
-        })}
+      <section className="border-t border-divider bg-white-container-low">
+        <div className="content-frame flex flex-col gap-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:py-12">
+          <div>
+            <h2 className="font-title text-title-lg text-on-surface">
+              Have a question about an order?
+            </h2>
+            <p className="mt-1 text-body-md text-on-surface-variant">
+              Visit contact and support for order, payment, and delivery help.
+            </p>
+          </div>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm border border-outline bg-surface px-5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-focus"
+          >
+            Contact and support
+          </Link>
+        </div>
       </section>
     </main>
   );

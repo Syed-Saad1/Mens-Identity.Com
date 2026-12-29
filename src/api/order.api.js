@@ -19,6 +19,11 @@ export const orderApi = {
     return response.data.data;
   },
 
+  async synchronizePayment(id) {
+    const response = await api.post(`/orders/${id}/payment/sync`);
+    return response.data.data;
+  },
+
   async getOrderTracking(id) {
     const response = await api.get(`/orders/${id}/tracking`);
 

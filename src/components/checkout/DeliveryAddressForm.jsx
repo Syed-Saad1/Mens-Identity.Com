@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 
 const provinces = [
   "Punjab",
@@ -14,7 +13,7 @@ const provinces = [
 ];
 
 const inputClass =
-  "w-full min-h-[44px] px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none";
+  "min-h-11 w-full rounded-md border border-input-border bg-surface px-control-x py-control-y text-sm text-on-surface outline-none focus-visible:outline-focus read-only:bg-surface-container-low";
 
 function AddressField({
   label,
@@ -27,7 +26,7 @@ function AddressField({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-medium leading-6 text-on-surface-variant">{label}</span>
 
       <input
         type={type}
@@ -44,6 +43,7 @@ function AddressField({
 
 export default function DeliveryAddressForm({
   initialData,
+  email,
   onSubmit,
   isPending,
   disabled,
@@ -140,40 +140,14 @@ export default function DeliveryAddressForm({
     <form
       id="delivery-address-form"
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-xl p-4 lg:p-6 flex flex-col gap-4 lg:gap-6"
+      className="flex min-w-0 flex-col gap-6"
     >
-      <h2 className="font-semibold border-b border-slate-200 pb-4">
-        <span className="hidden lg:inline">Recipient &amp; Address</span>
-
-        <span className="lg:hidden">Shipping Details</span>
-      </h2>
+      <h2 className="text-base font-semibold text-on-surface">Shipping Address</h2>
 
       <fieldset
         disabled={isPending || disabled}
-        className="flex flex-col gap-4 min-w-0"
+        className="flex min-w-0 flex-col gap-4"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <AddressField
-            label="Full Name"
-            name="fullName"
-            value={form.fullName}
-            onChange={handleChange}
-            autoComplete="name"
-            maxLength={100}
-          />
-
-          <AddressField
-            label="Phone Number"
-            name="phone"
-            type="tel"
-            value={form.phone}
-            onChange={handleChange}
-            placeholder="03001234567"
-            autoComplete="tel"
-            maxLength={20}
-          />
-        </div>
-
         <AddressField
           label="Street Address"
           name="addressLine"
@@ -183,7 +157,7 @@ export default function DeliveryAddressForm({
           maxLength={300}
         />
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AddressField
             label="City"
             name="city"
@@ -192,8 +166,8 @@ export default function DeliveryAddressForm({
             maxLength={100}
           />
 
-          <label className="flex flex-col gap-1 col-span-2 order-last lg:col-span-1 lg:order-0">
-            <span className="text-sm font-medium">Province</span>
+          <label className="flex min-w-0 flex-col gap-1">
+            <span className="text-sm font-medium leading-6 text-on-surface-variant">Province</span>
 
             <select
               name="province"
@@ -221,8 +195,32 @@ export default function DeliveryAddressForm({
             inputMode="numeric"
             maxLength={5}
           />
+
+          <AddressField label="Country" name="country" value="Pakistan" readOnly />
         </div>
 
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <AddressField label="Email" name="email" type="email" value={email ?? ""} readOnly />
+          <AddressField
+            label="Full Name"
+            name="fullName"
+            value={form.fullName}
+            onChange={handleChange}
+            autoComplete="name"
+            maxLength={100}
+          />
+        </div>
+
+        <AddressField
+          label="Phone Number"
+          name="phone"
+          type="tel"
+          value={form.phone}
+          onChange={handleChange}
+          placeholder="03001234567"
+          autoComplete="tel"
+          maxLength={20}
+        />
         <AddressField
           label="Landmark (Optional)"
           name="landmark"
@@ -239,18 +237,6 @@ export default function DeliveryAddressForm({
         </p>
       )}
 
-      {}
-      <div className="hidden lg:flex justify-end border-t border-slate-200 pt-4">
-        <button
-          type="submit"
-          disabled={isPending || disabled}
-          className="min-h-11 px-6 bg-primary text-white rounded-lg flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50"
-        >
-          {isPending ? "Saving..." : "Continue to Payment"}
-
-          <ArrowRight size={18} />
-        </button>
-      </div>
     </form>
   );
 }

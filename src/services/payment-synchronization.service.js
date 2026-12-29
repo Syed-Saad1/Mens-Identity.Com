@@ -1,7 +1,5 @@
 import "server-only";
 
-import { stripe } from "@/lib/stripe";
-
 import { paymentRepository } from "@/repositories/payment.repository";
 import { paymentAttemptRepository } from "@/repositories/payment-attempt.repository";
 
@@ -92,38 +90,7 @@ export const paymentSynchronizationService = {
       );
     }
 
-    let completedEvent = null;
-
-    for await (const event of stripe.events.list({
-      type: "checkout.session.completed",
-      created: {
-        gte: Math.floor(new Date(payment.createdAt).getTime() / 1000),
-      },
-      limit: 100,
-    })) {
-      const session = event.data.object;
-
-      if (
-        session.id === verified.sessionId &&
-        session.metadata?.orderId === orderId &&
-        session.metadata?.paymentId === payment.id &&
-        session.metadata?.attemptId === verified.attemptId &&
-        session.payment_status === "paid" &&
-        session.status === "complete"
-      ) {
-        completedEvent = event;
-        break;
-      }
-    }
-
-    if (!completedEvent) {
-      throw syncError(
-        "STRIPE_COMPLETION_EVENT_NOT_FOUND",
-        "Payment succeeded but its completion event could not be recovered",
-      );
-    }
-
-    await stripeWebhookService.recoverPayment(completedEvent.id);
+    await stripeWebhookService.synchronizeVerifiedPayment(verified.attemptId);
 
     const updatedPayment = await paymentRepository.findByOrderId(
       orderId,

@@ -1,4 +1,5 @@
 import "server-only";
+import { getDevelopmentOrigins } from "./development-origins.mjs";
 
 const appOrigin = process.env.APP_ORIGIN?.trim();
 
@@ -31,4 +32,8 @@ if (
 
 export const securityConfig = Object.freeze({
   appOrigin: parsedOrigin.origin,
+  allowedOrigins: Object.freeze([
+    parsedOrigin.origin,
+    ...getDevelopmentOrigins(process.env.DEV_ALLOWED_ORIGINS, process.env.NODE_ENV),
+  ]),
 });
