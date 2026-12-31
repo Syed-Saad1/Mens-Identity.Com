@@ -5,6 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 
 import { STOREFRONT_NAVIGATION } from "@/constants/storefront.constants";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 function categoryHref(slug) {
   return `/products?category=${encodeURIComponent(slug)}`;
@@ -119,9 +120,9 @@ export default function MobileNavigation({
           </h3>
 
           {isLoading ? (
-            <p role="status" className="py-3 text-sm text-on-surface-variant">
-              Loading categories…
-            </p>
+            <SkeletonStatus label="Loading categories" className="space-y-3 py-3">
+              {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-4 w-36" />)}
+            </SkeletonStatus>
           ) : isError ? (
             <div className="py-3">
               <p role="alert" className="text-sm text-on-surface-variant">

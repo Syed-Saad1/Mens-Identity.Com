@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { ArrowLeft, LoaderCircle, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useAdminPayment } from "@/hooks/use-admin-payments";
@@ -11,6 +11,7 @@ import PageHeading from "@/components/layout/PageHeading";
 import PaymentInformation from "./PaymentInformation";
 import PaymentOrderInformation from "./PaymentOrderInformation";
 import PaymentAttempts from "./PaymentAttempts";
+import { SkeletonDetail } from "@/components/ui/skeleton";
 
 export default function PaymentDetailClient({ paymentId }) {
   const { data: user, isPending, isError } = useCurrentUser();
@@ -112,13 +113,7 @@ function PaymentDetailContent({ adminId, paymentId }) {
 }
 
 function LoadingMessage() {
-  return (
-    <div role="status" className="flex items-center justify-center gap-2 py-20">
-      <LoaderCircle className="size-6 animate-spin text-primary" />
-
-      <span className="text-sm text-slate-500">Loading payment details...</span>
-    </div>
-  );
+  return <SkeletonDetail label="Loading payment details" />;
 }
 
 function PageMessage({ message, onRetry, isFetching = false }) {

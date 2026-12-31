@@ -239,48 +239,6 @@ export default function OrderConfirmationCard({
           </button>
         )}
 
-        <div className="mt-6 flex w-full justify-center max-w-2xl flex-col gap-3 text-left sm:mt-8 sm:flex-row">
-          <StatusCard
-            label="Order Status"
-            status={order.status}
-            description={order.status === "PENDING" ? "Awaiting Confirm" : null}
-          />
-          <StatusCard
-            label="Payment Status"
-            status={payment?.status}
-            description={paymentDescription}
-            warning={["PENDING", "UNDER_REVIEW"].includes(payment?.status)}
-          />
-        </div>
-
-        <div className="mt-4 w-full max-w-2xl rounded-lg border border-outline-variant bg-white p-4 text-left sm:p-5">
-          <h3 className="mb-3 border-b border-divider pb-2 text-sm font-semibold text-on-background">
-            Order Summary
-          </h3>
-          <div className="flex flex-col gap-2">
-            <SummaryRow
-              label={`Subtotal (${itemCount} items)`}
-              amount={subtotal}
-            />
-            <SummaryRow label="Flat Shipping" amount={order.shippingAmount} />
-            <div className="mt-1 flex items-center justify-between gap-3 border-t border-divider pt-3">
-              <span className="text-sm font-semibold sm:text-base">
-                {totalLabel}
-                {isCOD
-                  ? " (COD)"
-                  : isStripe
-                    ? " (Stripe)"
-                    : isBankTransfer
-                      ? " (Bank Transfer)"
-                      : ""}
-              </span>
-              <span className="shrink-0 text-lg font-semibold tabular-nums sm:text-xl">
-                {formatPrice(order.totalAmount)}
-              </span>
-            </div>
-          </div>
-        </div>
-
         <div className="mt-5 flex w-full max-w-2xl flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href={

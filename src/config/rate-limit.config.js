@@ -1,18 +1,13 @@
 import "server-only";
-
 import { Ratelimit } from "@upstash/ratelimit";
 import { redis } from "@/lib/redis";
 
 function createLimiter(name, requests, window) {
   return new Ratelimit({
     redis,
-
     limiter: Ratelimit.slidingWindow(requests, window),
-
     prefix: `product:ratelimit:${name}`,
-
     analytics: false,
-
     timeout: 0,
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useAdminOrder } from "@/hooks/use-admin-orders";
@@ -18,6 +18,7 @@ import OrderFulfillment from "./OrderFulfillment";
 import OrderItems from "./OrderItems";
 import OrderCustomer from "./OrderCustomer";
 import OrderPaymentRecord from "./OrderPaymentRecord";
+import { SkeletonDetail } from "@/components/ui/skeleton";
 
 const backButtonClassName = `
   px-md py-sm min-h-[40px] inline-flex items-center
@@ -27,16 +28,7 @@ const backButtonClassName = `
 `;
 
 function LoadingState() {
-  return (
-    <div
-      role="status"
-      className="flex items-center justify-center
-        gap-sm py-2xl text-on-surface-variant"
-    >
-      <LoaderCircle size={20} className="animate-spin" />
-      Loading order...
-    </div>
-  );
+  return <SkeletonDetail label="Loading order details" />;
 }
 
 function OrderDetailContent({ adminId, orderId }) {

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export function OrderPageMessage({ children, onRetry }) {
   return (
@@ -38,7 +39,7 @@ export default function CustomerOrderGuard({
   }, [user, isPending, isError, redirectPath, router]);
 
   if (isPending) {
-    return <OrderPageMessage>Verifying your session...</OrderPageMessage>;
+    return <SkeletonRows count={4} />;
   }
 
   if (isError) {

@@ -18,6 +18,7 @@ import {
 import CheckoutHeader from "./CheckoutHeader";
 import OrderReviewDetails from "./OrderReviewDetails";
 import OrderReviewSummary from "./OrderReviewSummary";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
 
 const PAYMENT_METHODS = ["COD", "STRIPE"];
 export default function OrderReviewClient({ addressId, paymentMethod }) {
@@ -32,7 +33,7 @@ export default function OrderReviewClient({ addressId, paymentMethod }) {
   }, [user, isPending, isError, router]);
 
   if (isPending) {
-    return <ReviewMessage>Loading checkout...</ReviewMessage>;
+    return <CheckoutSkeleton step={3} />;
   }
 
   if (isError) {
@@ -251,8 +252,6 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
         saveCheckoutAttempt(userId, payload);
       }
 
-      setPendingAttempt(payload);
-
       let orderId = payload.orderId ?? createdOrder?.id;
       if (!orderId) {
         const { orderId: storedOrderId, ...orderPayload } = payload;
@@ -272,8 +271,6 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
         saveCheckoutAttempt(userId, payload);
 
         if (mounted.current) {
-          setPendingAttempt(payload);
-
           setCreatedOrder({
             id: orderId,
             paymentMethod: payload.paymentMethod,
@@ -339,9 +336,7 @@ function ReviewContent({ userId, addressId, paymentMethod }) {
 
   if (isLoading) {
     return (
-      <ReviewMessage>
-        Validating delivery details, prices and stock...
-      </ReviewMessage>
+      <CheckoutSkeleton step={3} label="Validating delivery details, prices and stock" />
     );
   }
 

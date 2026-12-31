@@ -9,6 +9,7 @@ import { useOrder } from "@/hooks/use-orders";
 import { orderApi } from "@/api/order.api";
 
 import OrderConfirmationCard from "./OrderConfirmationCard";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
 
 export default function OrderConfirmationClient({ orderId }) {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function OrderConfirmationClient({ orderId }) {
   }, [user, isPending, isError, orderId, router]);
 
   if (isPending) {
-    return <ConfirmationMessage>Verifying your session...</ConfirmationMessage>;
+    return <CheckoutSkeleton step={3} variant="confirmation" label="Verifying your session" />;
   }
 
   if (isError) {
@@ -174,7 +175,7 @@ function ConfirmationContent({ user, orderId }) {
 
   if (isPending) {
     return (
-      <ConfirmationMessage>Loading order confirmation...</ConfirmationMessage>
+      <CheckoutSkeleton step={3} variant="confirmation" label="Loading order confirmation" />
     );
   }
 

@@ -8,37 +8,54 @@ import { formatPrice } from "../utils/analytics-display";
 
 const columns = [
   "Order",
-  "Customer",
-  "Order Status",
-  "Payment Status",
+  "Date",
   "Total",
+  "Status",
 ];
+
+const formatOrderDate = (value) => {
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat("en-PK", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "Asia/Karachi",
+      }).format(date);
+};
 
 export default function RecentOrders({ orders = [] }) {
   return (
     <section className="min-w-0 bg-surface border border-outline-variant rounded-lg overflow-hidden">
-      <div className="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-outline-variant px-4 py-3 sm:px-5">
         <h2 className="font-title text-title-md text-on-surface">
           Recent Orders
         </h2>
 
         <Link
           href="/admin/orders"
-          className="font-label text-label-md text-on-accent-container hover:underline"
+          className="inline-flex min-h-8 items-center rounded-full bg-background px-3 text-xs font-medium text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Manage All
+          View All
         </Link>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-155 text-left border-collapse">
+        <table className="w-full min-w-[620px] table-fixed border-collapse text-left xl:min-w-0">
+          <colgroup>
+            <col className="w-[38%]" />
+            <col className="w-[18%]" />
+            <col className="w-[18%]" />
+            <col className="w-[26%]" />
+          </colgroup>
           <thead>
             <tr className="border-b border-outline-variant bg-background">
               {columns.map((column) => (
                 <th
                   key={column}
                   scope="col"
-                  className={`px-md py-sm font-label text-label-sm text-on-surface-variant ${
+                  className={`px-2 py-2 font-label text-label-sm text-on-surface-variant ${
                     column === "Total" ? "text-right" : ""
                   }`}
                 >
@@ -55,29 +72,35 @@ export default function RecentOrders({ orders = [] }) {
 
               return (
                 <tr key={order.id}>
-                  <td className="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">
+                  <td className="px-2 py-2 text-on-surface">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="hover:underline"
+                      title={`Open order ${order.orderNumber}`}
+                      className="block truncate font-mono text-mono-sm tabular-nums hover:underline"
                     >
                       #{order.orderNumber}
                     </Link>
+                    <span
+                      className="mt-1 block truncate text-xs text-on-surface-variant"
+                      title={order.customer?.name ?? "Customer unavailable"}
+                    >
+                      {order.customer?.name ?? "Customer unavailable"}
+                    </span>
                   </td>
 
-                  <td className="px-md py-sm text-body-sm text-on-surface">
-                    {order.customer?.name ?? "Customer unavailable"}
+                  <td className="whitespace-nowrap px-2 py-2 text-xs text-on-surface-variant">
+                    {formatOrderDate(order.createdAt)}
                   </td>
 
-                  <td className="px-md py-sm">
-                    <OrderStatusBadge status={order.status} />
-                  </td>
-
-                  <td className="px-md py-sm">
-                    <OrderPaymentBadge payment={payment} />
-                  </td>
-
-                  <td className="px-md py-sm font-label text-label-md text-on-surface text-right tabular-nums whitespace-nowrap">
+                  <td className="whitespace-nowrap px-2 py-2 text-right font-label text-label-md tabular-nums text-on-surface">
                     {formatPrice(order.totalAmount)}
+                  </td>
+
+                  <td className="px-2 py-2">
+                    <div className="flex flex-col items-start gap-1">
+                      <OrderStatusBadge status={order.status} />
+                      <OrderPaymentBadge payment={payment} />
+                    </div>
                   </td>
                 </tr>
               );
@@ -87,7 +110,7 @@ export default function RecentOrders({ orders = [] }) {
               <tr>
                 <td
                   colSpan={5}
-                  className="p-lg text-center text-body-sm text-on-surface-variant"
+                  className="p-4 text-center text-body-sm text-on-surface-variant"
                 >
                   No orders found.
                 </td>

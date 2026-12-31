@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { productReviewsApi } from "../api/product-reviews.api";
 import { buildAuthUrl } from "@/utils/auth/return-url";
 import { getErrorMessage } from "@/utils/get-error-message";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 const reviewKey = (slug) => ["product-reviews", slug];
 const mineKey = (slug, userId) => ["my-product-review", slug, userId];
@@ -97,7 +98,7 @@ export default function ProductReviews({ product, userId, userRole, isAuthLoadin
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <h2 className="text-base font-semibold text-on-surface">Customer reviews</h2>
-      {reviews.isLoading && <p role="status" className="text-sm text-on-surface-variant">Loading reviews…</p>}
+      {reviews.isLoading && <SkeletonStatus label="Loading customer reviews" className="space-y-3">{[0, 1].map((item) => <div key={item} className="space-y-3 rounded-md border border-outline-variant p-4"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3.5 w-full" /><Skeleton className="h-3.5 w-2/3" /></div>)}</SkeletonStatus>}
       {reviews.isError && <div role="alert" className="text-sm text-error">Unable to load reviews. <button type="button" onClick={() => reviews.refetch()} className="underline">Try again</button></div>}
       {summary && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
@@ -128,7 +129,7 @@ export default function ProductReviews({ product, userId, userRole, isAuthLoadin
       ) : !customerId ? (
         <p className="text-sm text-on-surface-variant">Reviews can be submitted from a customer account.</p>
       ) : mine.isLoading ? (
-        <p role="status" className="text-sm">Loading your review…</p>
+        <SkeletonStatus label="Loading your review" className="space-y-3 rounded-md border border-outline-variant p-4"><Skeleton className="h-4 w-28" /><Skeleton className="h-3.5 w-full" /><Skeleton className="h-10 w-24" /></SkeletonStatus>
       ) : mine.isError ? (
         <p role="alert" className="text-sm text-error">Unable to load your review. <button type="button" className="underline" onClick={() => mine.refetch()}>Try again</button></p>
       ) : !own || editing ? (

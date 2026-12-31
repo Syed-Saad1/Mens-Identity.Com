@@ -1,8 +1,8 @@
 import DashboardClient from "@/features/admin/analytics/components/DashboardClient";
 
 export const metadata = {
-  title: "Operations Dashboard",
-  description: "Product admin operations dashboard",
+  title: "Admin Dashboard | Men’s Identity",
+  description: "Men’s Identity admin dashboard",
 };
 
 export default async function AdminDashboardPage() {

@@ -1,5 +1,4 @@
 import "server-only";
-
 export const emailConfig = Object.freeze({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT || 587),

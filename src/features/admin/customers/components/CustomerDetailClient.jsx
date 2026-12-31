@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
 import CustomerStatusBadge from "./CustomerStatusBadge";
 import CustomerStatusManagement from "./CustomerStatusManagement";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
@@ -10,6 +9,7 @@ import CustomerVerificationBadge from "./CustomerVerificationBadge";
 import CustomerProfile from "./CustomerProfile";
 import CustomerOrderHistory from "./CustomerOrderHistory";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonDetail } from "@/components/ui/skeleton";
 
 const backButtonClassName = `
   px-md py-sm min-h-[40px] inline-flex items-center
@@ -19,16 +19,7 @@ const backButtonClassName = `
 `;
 
 function LoadingState() {
-  return (
-    <div
-      role="status"
-      className="flex items-center justify-center
-        gap-sm py-2xl text-on-surface-variant"
-    >
-      <LoaderCircle size={20} className="animate-spin" />
-      Loading customer...
-    </div>
-  );
+  return <SkeletonDetail label="Loading customer details" />;
 }
 
 function CustomerDetailContent({ adminId, customerId }) {

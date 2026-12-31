@@ -12,6 +12,7 @@ import { useShoppingCart } from "@/features/cart/hooks/use-shopping-cart";
 import { usePublicProduct } from "@/features/storefront/hooks/use-storefront";
 import { formatPrice, getVariantPrice } from "@/features/storefront/utils/storefront.utils";
 import { useWishlist } from "../hooks/use-wishlist";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function WishlistScreen() {
   return (
@@ -114,7 +115,11 @@ function WishlistRow({ item, isAdding, onRemove, onAdd }) {
       </div>
 
       <div className="flex shrink-0 items-center justify-between gap-4 pl-24 sm:justify-end sm:pl-0">
-        <span className="text-sm font-medium tabular-nums">{productQuery.isLoading ? "…" : price !== null ? formatPrice(price) : "—"}</span>
+        {productQuery.isLoading ? (
+          <Skeleton className="h-4 w-14" />
+        ) : (
+          <span className="text-sm font-medium tabular-nums">{price !== null ? formatPrice(price) : "—"}</span>
+        )}
         {canAdd ? (
           <button type="button" disabled={isAdding} onClick={() => onAdd(item, product, variant)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-sm border border-outline px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50">
             <ShoppingBag size={16} aria-hidden="true" /> {isAdding ? "Adding…" : "Add to cart"}

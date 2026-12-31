@@ -15,6 +15,7 @@ import {
 import AnnouncementBar from "./AnnouncementBar";
 import MobileNavigation from "./MobileNavigation";
 import { usePublicCategories } from "../hooks/use-storefront";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 const navigationLinkClass =
   "whitespace-nowrap text-sm font-medium text-on-surface-variant hover:text-primary focus-visible:outline-focus";
@@ -163,12 +164,9 @@ export default function StorefrontHeader({
                     Shop all
                   </Link>
                   {categoryQuery.isLoading ? (
-                    <p
-                      role="status"
-                      className="px-3 py-2.5 text-sm text-on-surface-variant"
-                    >
-                      Loading categories…
-                    </p>
+                    <SkeletonStatus label="Loading categories" className="space-y-2 px-3 py-2.5">
+                      {[0, 1, 2].map((item) => <Skeleton key={item} className="h-4 w-28" />)}
+                    </SkeletonStatus>
                   ) : categoryQuery.isError ? (
                     <p
                       role="status"

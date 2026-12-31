@@ -12,6 +12,7 @@ import PaymentMethodCard from "./PaymentMethodCard";
 import PaymentOrderSummary from "./PaymentOrderSummary";
 import { useAddress } from "@/hooks/use-addresses";
 import { useCart } from "@/features/cart/hooks/use-cart";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
 
 const PAYMENT_METHODS = ["COD", "STRIPE"];
 
@@ -30,7 +31,7 @@ export default function PaymentSelectionClient({
   }, [user, isPending, isError, router]);
 
   if (isPending) {
-    return <CheckoutMessage>Loading checkout...</CheckoutMessage>;
+    return <CheckoutSkeleton step={2} />;
   }
 
   if (isError) {
@@ -118,7 +119,7 @@ function PaymentContent({ userId, addressId, initialPaymentMethod }) {
   }
 
   if (addressQuery.isPending || cartQuery.isPending) {
-    return <CheckoutMessage>Loading payment details...</CheckoutMessage>;
+    return <CheckoutSkeleton step={2} label="Loading payment details" />;
   }
 
   if (addressQuery.isError || !address) {

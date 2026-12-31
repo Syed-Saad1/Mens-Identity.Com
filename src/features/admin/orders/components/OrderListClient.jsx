@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useAdminOrders } from "@/hooks/use-admin-orders";
@@ -10,6 +10,7 @@ import OrderFilters from "./OrderFilters";
 import OrderTable from "./OrderTable";
 import OrderPagination from "./OrderPagination";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonTable } from "@/components/ui/skeleton";
 
 const PAGE_LIMIT = 10;
 
@@ -99,15 +100,7 @@ function OrderListContent({ adminId }) {
             border-outline-variant rounded-lg overflow-hidden"
         >
           {isPending ? (
-            <div
-              role="status"
-              className="flex items-center justify-center
-                gap-sm py-2xl text-body-sm
-                text-on-surface-variant"
-            >
-              <LoaderCircle size={20} className="animate-spin" />
-              Loading orders...
-            </div>
+            <SkeletonTable rows={8} columns={6} />
           ) : isError ? (
             <div
               role="alert"
@@ -150,14 +143,7 @@ export default function OrderListClient() {
   const { data: user, isPending, isError } = useCurrentUser();
 
   if (isPending) {
-    return (
-      <div role="status" className="flex justify-center p-xl">
-        <LoaderCircle
-          size={24}
-          className="animate-spin text-on-surface-variant"
-        />
-      </div>
-    );
+    return <SkeletonTable rows={6} columns={6} />;
   }
 
   if (isError || !user?.id || user.role !== "ADMIN") {

@@ -17,6 +17,7 @@ import {
 import VariantForm from "../components/variant-form";
 import VariantTable from "../components/variant-table";
 import PageHeading from "@/components/layout/PageHeading";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 export default function ProductVariantsScreen({ productId }) {
   const [showForm, setShowForm] = useState(false);
@@ -131,18 +132,15 @@ export default function ProductVariantsScreen({ productId }) {
 
   if (productQuery.isPending || variantsQuery.isPending) {
     return (
-      <div className="space-y-5 p-6">
-        <div className="h-16 animate-pulse rounded-xl bg-slate-200" />
+      <SkeletonStatus label="Loading product variants" className="space-y-5">
+        <Skeleton className="h-16 w-full rounded-lg" />
         <div className="grid gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-28 animate-pulse rounded-xl bg-slate-200"
-            />
+            <Skeleton key={item} className="h-28 rounded-lg" />
           ))}
         </div>
-        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
-      </div>
+        <Skeleton className="h-64 w-full rounded-lg" />
+      </SkeletonStatus>
     );
   }
 

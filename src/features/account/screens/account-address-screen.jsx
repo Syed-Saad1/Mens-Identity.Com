@@ -7,6 +7,7 @@ import { ChevronRight, MapPin, Plus } from "lucide-react";
 import AccountOrderLayout from "@/components/orders/AccountOrderLayout";
 import CustomerOrderGuard, { OrderPageMessage } from "@/components/orders/CustomerOrderGuard";
 import { useAddresses, useCreateAddress, useUpdateAddress } from "@/hooks/use-addresses";
+import { SkeletonForm } from "@/components/ui/skeleton";
 
 export default function AccountAddressScreen() {
   return (
@@ -72,7 +73,7 @@ function AddressContent({ userId }) {
           </div>
 
           {addressesQuery.isPending ? (
-            <OrderPageMessage>Loading your saved address...</OrderPageMessage>
+            <SkeletonForm fields={5} label="Loading saved addresses" />
           ) : addressesQuery.isError ? (
             <OrderPageMessage onRetry={addressesQuery.refetch}>Unable to load your saved addresses.</OrderPageMessage>
           ) : (

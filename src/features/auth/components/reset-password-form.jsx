@@ -16,6 +16,7 @@ import { resetPasswordFormSchema } from "@/features/schemas/auth.schema";
 import { FormInput } from "@/components/ui/form-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getErrorMessage } from "@/utils/get-error-message";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 import { buildAuthUrl } from "@/utils/auth/return-url";
 import { useStoredValue } from "@/hooks/use-stored-value";
 const STORAGE_KEY = "product_recovery_email";
@@ -105,11 +106,12 @@ export function ResetPasswordForm({ returnTo }) {
 
   if (!isReady) {
     return (
-      <section aria-label="Reset your password" className="w-full max-w-80">
-        <p role="status" className="text-sm text-on-surface-variant">
-          Loading recovery form...
-        </p>
-      </section>
+      <SkeletonStatus label="Loading password recovery form" className="w-full max-w-80 space-y-4">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full" />
+      </SkeletonStatus>
     );
   }
 

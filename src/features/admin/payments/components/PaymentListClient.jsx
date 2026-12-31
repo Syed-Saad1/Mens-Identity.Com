@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 
@@ -10,16 +10,13 @@ import PaymentTable from "./PaymentTable";
 import PaymentPagination from "./PaymentPagination";
 import { useAdminPayments } from "@/hooks/use-admin-payments";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonTable } from "@/components/ui/skeleton";
 
 export default function PaymentListClient() {
   const { data: user, isPending, isError } = useCurrentUser();
 
   if (isPending) {
-    return (
-      <div className="flex justify-center py-16">
-        <LoaderCircle className="size-6 animate-spin text-primary" />
-      </div>
-    );
+    return <SkeletonTable rows={6} columns={5} />;
   }
 
   if (isError || user?.role !== "ADMIN") {
@@ -76,11 +73,7 @@ function PaymentListContent({ adminId }) {
         />
 
         {isPending ? (
-          <div className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-16">
-            <LoaderCircle className="size-5 animate-spin text-primary" />
-
-            <span className="text-sm text-slate-500">Loading payments...</span>
-          </div>
+          <SkeletonTable rows={8} columns={5} />
         ) : isError ? (
           <div
             role="alert"

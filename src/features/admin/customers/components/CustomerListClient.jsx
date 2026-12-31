@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { LoaderCircle } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import { useAdminCustomers } from "@/hooks/use-admin-customers";
@@ -11,6 +10,7 @@ import CustomerTable from "./CustomerTable";
 
 import OrderPagination from "../../orders/components/OrderPagination";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonTable } from "@/components/ui/skeleton";
 
 function CustomerListContent({ adminId }) {
   const [page, setPage] = useState(1);
@@ -78,14 +78,7 @@ function CustomerListContent({ adminId }) {
             rounded-lg overflow-hidden"
         >
           {isPending ? (
-            <div
-              role="status"
-              className="flex items-center justify-center
-                gap-sm py-2xl text-on-surface-variant"
-            >
-              <LoaderCircle size={20} className="animate-spin" />
-              Loading customers...
-            </div>
+            <SkeletonTable rows={8} columns={5} />
           ) : isError ? (
             <div className="p-xl text-center">
               <p role="alert" className="text-error">
@@ -124,11 +117,7 @@ export default function CustomerListClient() {
   const { data: user, isPending, isError } = useCurrentUser();
 
   if (isPending) {
-    return (
-      <div role="status" className="flex justify-center p-xl">
-        <LoaderCircle size={24} className="animate-spin" />
-      </div>
-    );
+    return <SkeletonTable rows={6} columns={5} />;
   }
 
   if (isError || !user?.id || user.role !== "ADMIN") {

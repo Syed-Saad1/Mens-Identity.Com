@@ -10,6 +10,7 @@ import {
 } from "@/constants/storefront.constants";
 import { usePublicCategories } from "../hooks/use-storefront";
 import StorefrontNewsletter from "./storefront-newsletter";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 const linkClass =
   "inline-flex min-h-10 items-center text-sm leading-5 text-on-surface-variant hover:text-on-surface hover:underline";
@@ -36,9 +37,9 @@ function FooterLinks({ links }) {
 function CategoryLinks({ categories, isLoading, isError }) {
   if (isLoading) {
     return (
-      <p role="status" className="text-sm text-on-surface-variant">
-        Loading categories…
-      </p>
+      <SkeletonStatus label="Loading footer categories" className="space-y-2 py-1">
+        {[0, 1, 2].map((item) => <Skeleton key={item} className="h-4 w-24" />)}
+      </SkeletonStatus>
     );
   }
 

@@ -1,5 +1,7 @@
 export const PRODUCT_PAGE_SIZE = 6;
+
 export const PRODUCT_SEARCH_DELAY = 400;
+
 export const STOREFRONT_NAVIGATION = [
   {
     label: "Shop All",
@@ -26,6 +28,7 @@ export const STOREFRONT_NAVIGATION = [
     href: "/contact",
   },
 ];
+
 export const STOREFRONT_FOOTER_SHOP = [
   {
     label: "Shop All",
@@ -75,6 +78,7 @@ export const STOREFRONT_PAYMENT_METHODS = [
   "Cash on Delivery",
   "Stripe Card Payment",
 ];
+
 export const PRODUCT_SORT_OPTIONS = [
   {
     label: "Featured",

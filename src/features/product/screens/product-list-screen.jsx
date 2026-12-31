@@ -8,6 +8,7 @@ import ProductTable from "../components/product-table";
 import ProductPagination from "../components/product-pagination";
 import { useCategories } from "@/features/category/hooks/use-category";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonTable } from "@/components/ui/skeleton";
 
 export default function ProductListScreen() {
   const [search, setSearch] = useState("");
@@ -101,11 +102,7 @@ export default function ProductListScreen() {
         </div>
 
         {isPending ? (
-          <div className="flex min-h-64 flex-col items-center justify-center gap-3">
-            <Loader2 size={28} className="animate-spin text-slate-400" />
-
-            <p className="text-sm text-slate-500">Loading products...</p>
-          </div>
+          <SkeletonTable rows={8} columns={6} />
         ) : isError ? (
           <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
             <AlertCircle size={30} className="text-red-500" />

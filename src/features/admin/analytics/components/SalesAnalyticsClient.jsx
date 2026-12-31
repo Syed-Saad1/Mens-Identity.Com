@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { LoaderCircle } from "lucide-react";
-
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 
 import { useAdminSalesAnalytics } from "@/hooks/use-admin-analytics";
@@ -16,6 +14,7 @@ import BestSellingProducts from "./BestSellingProducts";
 
 import { getCurrentPakistanMonth } from "../utils/analytics-display";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonDashboard } from "@/components/ui/skeleton";
 
 function SalesAnalyticsContent({ user }) {
   const [month, setMonth] = useState(getCurrentPakistanMonth);
@@ -53,13 +52,7 @@ function SalesAnalyticsContent({ user }) {
         aria-busy={isFetching}
       >
         {isPending ? (
-          <div
-            role="status"
-            className="min-h-64 flex items-center justify-center gap-sm text-on-surface-variant"
-          >
-            <LoaderCircle size={20} className="animate-spin" />
-            Loading sales analytics...
-          </div>
+          <SkeletonDashboard analytics />
         ) : isError || !data ? (
           <div
             role="alert"
@@ -100,13 +93,7 @@ export default function SalesAnalyticsClient() {
   const { data: user, isPending, isError } = useCurrentUser();
 
   if (isPending) {
-    return (
-      <div role="status" className="min-h-64 flex items-center justify-center">
-        <LoaderCircle size={24} className="animate-spin" />
-
-        <span className="sr-only">Loading administrator session</span>
-      </div>
-    );
+    return <SkeletonDashboard analytics />;
   }
 
   if (isError || !user?.id || user.role !== "ADMIN") {

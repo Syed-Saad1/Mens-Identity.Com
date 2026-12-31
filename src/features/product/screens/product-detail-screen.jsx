@@ -24,6 +24,7 @@ import ProductStatusManager from "../components/product-status-manager";
 import ProductDeleteSection from "../components/product-delete-section";
 import ProductGallery from "../components/product-gallery";
 import PageHeading from "@/components/layout/PageHeading";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 const formatDate = (date) => {
   if (!date) return "—";
@@ -41,23 +42,19 @@ export default function ProductDetailScreen({ productId }) {
 
   if (productQuery.isPending) {
     return (
-      <div className="space-y-6">
-        <div className="h-16 animate-pulse rounded-xl bg-slate-200" />
-
+      <SkeletonStatus label="Loading product details" className="space-y-6">
+        <Skeleton className="h-16 w-full rounded-lg" />
         <div className="grid gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-28 animate-pulse rounded-xl bg-slate-200"
-            />
+            <Skeleton key={item} className="h-28 rounded-lg" />
           ))}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
-          <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
+          <Skeleton className="h-96 rounded-lg" />
+          <Skeleton className="h-96 rounded-lg" />
         </div>
-      </div>
+      </SkeletonStatus>
     );
   }
 

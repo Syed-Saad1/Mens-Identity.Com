@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { useProduct, useUpdateProduct } from "../hooks/use-products";
 
 import ProductForm from "../components/product-form";
 import { useCategories } from "@/features/category/hooks/use-category";
 import PageHeading from "@/components/layout/PageHeading";
+import { SkeletonForm } from "@/components/ui/skeleton";
 
 export default function ProductEditScreen({ productId }) {
   const router = useRouter();
@@ -26,18 +27,6 @@ export default function ProductEditScreen({ productId }) {
   const product = productQuery.data;
 
   const categories = categoryQuery.data?.categories ?? [];
-
-  if (productQuery.isLoading || categoryQuery.isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (productQuery.isError || categoryQuery.isError) {
-    return <div>Failed to load data</div>;
-  }
-
-  if (!product) {
-    return <div>Product not found</div>;
-  }
 
   const handleSubmit = (data) => {
     const payload = { ...data };
@@ -60,11 +49,7 @@ export default function ProductEditScreen({ productId }) {
   };
 
   if (productQuery.isPending || categoryQuery.isPending) {
-    return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Loader2 className="animate-spin text-slate-400" />
-      </div>
-    );
+    return <SkeletonForm fields={7} label="Loading product editor" />;
   }
 
   if (productQuery.isError || categoryQuery.isError || !product) {

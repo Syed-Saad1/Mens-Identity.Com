@@ -10,6 +10,7 @@ import { ORDER_STATUSES, formatStatus } from "@/utils/order-display";
 import CustomerOrderGuard, { OrderPageMessage } from "./CustomerOrderGuard";
 import AccountOrderLayout from "./AccountOrderLayout";
 import OrderCard from "./OrderCard";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function OrdersClient() {
   return (
@@ -81,7 +82,7 @@ function OrdersContent({ user }) {
           </div>
 
           {isPending ? (
-            <OrderPageMessage>Loading your orders...</OrderPageMessage>
+            <SkeletonRows count={4} />
           ) : isError ? (
             <OrderPageMessage onRetry={refetch}>
               Unable to load your orders.

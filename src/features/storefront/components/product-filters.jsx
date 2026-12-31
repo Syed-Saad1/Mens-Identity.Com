@@ -1,3 +1,5 @@
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
+
 const checkboxClass =
   "size-4 shrink-0 rounded-sm accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -21,9 +23,9 @@ export default function ProductFilters({
           Categories
         </legend>
         {isLoading && (
-          <p role="status" className="text-sm text-on-surface-variant">
-            Loading categories…
-          </p>
+          <SkeletonStatus label="Loading product categories" className="space-y-3 py-1">
+            {[0, 1, 2, 3].map((item) => <div key={item} className="flex items-center gap-2"><Skeleton className="size-4" /><Skeleton className="h-3.5 w-28" /></div>)}
+          </SkeletonStatus>
         )}
         {isError && (
           <button

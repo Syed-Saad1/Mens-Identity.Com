@@ -12,6 +12,7 @@ import CustomerOrderGuard, { OrderPageMessage } from "./CustomerOrderGuard";
 
 import OrderStatusBadge from "./OrderStatusBadge";
 import OrderTrackingTimeline from "./OrderTrackingTimeline";
+import { SkeletonDetail } from "@/components/ui/skeleton";
 
 export default function OrderTrackingClient({ orderId }) {
   if (!/^[a-fA-F0-9]{24}$/.test(orderId ?? "")) {
@@ -46,7 +47,7 @@ function TrackingContent({ userId, orderId }) {
   }
 
   if (trackingQuery.isPending || orderQuery.isPending) {
-    return <OrderPageMessage>Loading order tracking...</OrderPageMessage>;
+    return <SkeletonDetail label="Loading order tracking" />;
   }
 
   if (trackingQuery.isError || orderQuery.isError || !tracking || !order) {

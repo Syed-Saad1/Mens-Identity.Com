@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
 
 import { useAdminCustomerOrders } from "@/hooks/use-admin-customers";
 
@@ -13,6 +12,7 @@ import OrderPaymentBadge from "../../orders/components/OrderPaymentBadge";
 import OrderPagination from "../../orders/components/OrderPagination";
 
 import { formatDate, formatPrice } from "../utils/customer-display";
+import { SkeletonTable } from "@/components/ui/skeleton";
 
 const HEADERS = ["Order", "Date", "Order Status", "Payment Status", "Total"];
 
@@ -51,14 +51,7 @@ export default function CustomerOrderHistory({ adminId, customerId }) {
       </div>
 
       {isPending ? (
-        <div
-          role="status"
-          className="flex items-center justify-center
-            gap-sm py-2xl text-on-surface-variant"
-        >
-          <LoaderCircle size={20} className="animate-spin" />
-          Loading order history...
-        </div>
+        <SkeletonTable rows={5} columns={5} />
       ) : isError ? (
         <div className="p-xl text-center">
           <p role="alert" className="text-error">

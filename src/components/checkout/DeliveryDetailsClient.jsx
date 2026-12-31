@@ -11,6 +11,7 @@ import DeliveryAddressForm from "./DeliveryAddressForm";
 import CheckoutOrderSummary from "./CheckoutOrderSummary";
 import { useCart } from "@/features/cart/hooks/use-cart";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
 export default function DeliveryDetailsClient({ initialAddressId }) {
   const router = useRouter();
 
@@ -26,7 +27,7 @@ export default function DeliveryDetailsClient({ initialAddressId }) {
   }, [user, isPending, isError, router]);
 
   if (isPending) {
-    return <CheckoutMessage>Loading checkout...</CheckoutMessage>;
+    return <CheckoutSkeleton step={1} variant="delivery" />;
   }
 
   if (isError) {
@@ -134,7 +135,7 @@ function DeliveryContent({ userId, email, initialAddressId }) {
   }
 
   if (addressesQuery.isPending || cartQuery.isPending) {
-    return <CheckoutMessage>Loading delivery details...</CheckoutMessage>;
+    return <CheckoutSkeleton step={1} variant="delivery" label="Loading delivery details" />;
   }
 
   if (addressesQuery.isError || cartQuery.isError) {

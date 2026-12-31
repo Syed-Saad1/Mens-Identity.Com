@@ -31,6 +31,7 @@ import CustomerOrderGuard, { OrderPageMessage } from "./CustomerOrderGuard";
 import AccountOrderLayout from "./AccountOrderLayout";
 import OrderStatusBadge from "./OrderStatusBadge";
 import Image from "next/image";
+import { SkeletonDetail } from "@/components/ui/skeleton";
 const cardClass = "bg-white border border-slate-200 rounded-xl p-4 lg:p-6";
 
 export default function OrderDetailsClient({ orderId }) {
@@ -152,7 +153,7 @@ function OrderDetailsContent({ user, orderId }) {
   }
 
   if (isPending) {
-    return <OrderPageMessage>Loading order details...</OrderPageMessage>;
+    return <SkeletonDetail label="Loading order details" />;
   }
   if (isError || !order) {
     const unavailable = [403, 404].includes(error?.response?.status);
